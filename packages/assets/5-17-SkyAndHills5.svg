@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="384" height="216" viewBox="0 0 384 216" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sky and hills" clip-path="url(#clip0_0_48)">
+<path id="Vector" d="M194 85L196 90L201 92L196 94L194 99L192 94L187 92L192 90L194 85Z" fill="white"/>
+<path id="Vector_2" d="M323 68.8L324.2 71.8L327.2 73L324.2 74.2L323 77.2L321.8 74.2L318.8 73L321.8 71.8L323 68.8Z" fill="white"/>
+<path id="Vector_3" d="M351 114.8L352.2 117.8L355.2 119L352.2 120.2L351 123.2L349.8 120.2L346.8 119L349.8 117.8L351 114.8Z" fill="white"/>
+<path id="Vector_4" d="M229 52.8L230.2 55.8L233.2 57L230.2 58.2L229 61.2L227.8 58.2L224.8 57L227.8 55.8L229 52.8Z" fill="white"/>
+<path id="Vector_5" d="M165 127.8L166.2 130.8L169.2 132L166.2 133.2L165 136.2L163.8 133.2L160.8 132L163.8 130.8L165 127.8Z" fill="white"/>
+<path id="Vector_6" d="M213 162.8L214.2 165.8L217.2 167L214.2 168.2L213 171.2L211.8 168.2L208.8 167L211.8 165.8L213 162.8Z" fill="white"/>
+<path id="Vector_7" d="M272 202C291.882 202 308 185.882 308 166C308 146.118 291.882 130 272 130C252.118 130 236 146.118 236 166C236 185.882 252.118 202 272 202Z" fill="#FFD7AE"/>
+<path id="Vector_8" d="M0 177C50 151.667 103.333 148.667 160 168C216.667 187.333 262.667 180.333 298 147L384 116V216H0V177Z" fill="#957196"/>
+<path id="Vector_9" d="M0 170C61.3333 188 129.333 185.667 204 163C278.667 140.333 338.667 137.333 384 154V216H0V170Z" fill="#675982"/>
+<path id="Vector_10" d="M0 201C70.6667 183.667 143.333 180 218 190C292.667 200 348 191.667 384 165V216H0V201Z" fill="#433F6B"/>
+</g>
+<defs>
+<clipPath id="clip0_0_48">
+<rect width="384" height="216" fill="white"/>
+</clipPath>
+</defs>
+</svg>

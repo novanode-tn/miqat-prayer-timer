@@ -1,0 +1,6 @@
+- [x] Inspect empty workspace and Figma hierarchy
+- [x] Export vectors and configure workspace
+- [x] Shared calculations, location and tests
+- [x] Themes, translations and popup
+- [x] Responsive website
+- [x] Browser verification, builds, ZIP and documentation

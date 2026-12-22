@@ -1,0 +1,79 @@
+import { test, expect } from "vitest";
+import { DateTime } from "luxon";
+import { schedule, state } from "./index";
+import { tunis, search, nearest } from "../location";
+import { readFileSync } from "node:fs";
+const day = "2026-06-12";
+const t = schedule(tunis, day, "MuslimWorldLeague", false);
+test("six skies and five prayers", () => {
+  expect(t.slice(0, 6).map((x) => state(t, x).sky)).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(state(t, t[0]).next).toBe(2);
+  expect(state(t, t[1]).next).toBe(2);
+  expect(state(t, t[0] - 1000).clock).toBe("00:00:01");
+  expect(state(t, t[5])).toMatchObject({
+    tomorrow: true,
+    next: 0,
+    target: t[6],
+  });
+  expect(schedule(tunis, "2026-06-13", "MuslimWorldLeague", false)[0]).toBe(
+    t[6],
+  );
+  expect(schedule(tunis, day, "MuslimWorldLeague", true)[3]).toBeGreaterThan(
+    t[3],
+  );
+});
+test.each([
+  ["2026-03-28", 1],
+  ["2026-10-24", -1],
+] as const)("Paris DST %s", (day, change) => {
+  const zone = "Europe/Paris";
+  const times = schedule(
+    { ...tunis, lat: 48.85, lon: 2.35, zone },
+    day,
+    "Egyptian",
+    false,
+  );
+  const local = (i: number) => DateTime.fromMillis(times[i], { zone });
+  expect(local(8).hour - local(2).hour).toBe(change);
+  expect(local(2).toISODate()).toBe(day);
+});
+test.each(["2026-06-21", "2026-12-21"])("polar fallback %s", (date) => {
+  const times = schedule(
+    { ...tunis, lat: 78.2, lon: 15.6, zone: "Europe/Oslo" },
+    date,
+    "MuslimWorldLeague",
+    false,
+  );
+  expect(
+    times.every((x, i) => Number.isFinite(x) && (!i || x > times[i - 1])),
+  ).toBe(true);
+});
+test("international date line", () => {
+  const zone = "Pacific/Kiritimati";
+  const times = schedule(
+    { ...tunis, lat: 1.87, lon: -157.4, zone },
+    day,
+    "Karachi",
+    false,
+  );
+  expect(DateTime.fromMillis(times[2], { zone }).toISODate()).toBe(day);
+});
+test("offline multilingual lookup", () => {
+  const rows = JSON.parse(
+    readFileSync("packages/core/location/cities.json", "utf8"),
+  );
+  expect(search(rows, "تونس")[0].country).toBe("TN");
+  expect(search(rows, "Londres")[0].zone).toBe("Europe/London");
+  expect(nearest(rows, 36.8065, 10.1815).country).toBe("TN");
+});
+test("an Isha after civil midnight remains the next prayer", () => {
+  const times = schedule(tunis, day, "Karachi", false);
+  const midnight = DateTime.fromISO(day, { zone: tunis.zone }).toMillis();
+  times.previous[5] = midnight + 60000;
+  expect(state(times, midnight)).toMatchObject({
+    next: 5,
+    sky: 4,
+    seconds: 60,
+  });
+  expect(state(times, midnight + 60000)).toMatchObject({ next: 0, sky: 5 });
+});

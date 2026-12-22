@@ -1,0 +1,35 @@
+{
+  "private": true,
+  "name": "miqat",
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "dev": "pnpm --filter web dev",
+    "test": "vitest run packages",
+    "check": "tsc --noEmit",
+    "build": "pnpm assets && pnpm --filter web build && pnpm --filter extension zip",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "adhan": "^4.4.6",
+    "luxon": "^3.6.1",
+    "i18next": "^25.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@fontsource-variable/inter": "^5",
+    "@fontsource/tajawal": "^5"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/chrome": "^0.1.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3",
+    "playwright": "^1.56",
+    "sharp": "^0.34",
+    "fflate": "^0.8",
+    "prettier": "^3"
+  }
+}

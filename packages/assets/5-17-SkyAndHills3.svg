@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="384" height="216" viewBox="0 0 384 216" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sky and hills" clip-path="url(#clip0_0_41)">
+<path id="Vector" d="M205 88L207 93L212 95L207 97L205 102L203 97L198 95L203 93L205 88Z" fill="white"/>
+<path id="Vector_2" d="M320 67.8L321.2 70.8L324.2 72L321.2 73.2L320 76.2L318.8 73.2L315.8 72L318.8 70.8L320 67.8Z" fill="white"/>
+<path id="Vector_3" d="M272 129C291.882 129 308 112.882 308 93C308 73.1177 291.882 57 272 57C252.118 57 236 73.1177 236 93C236 112.882 252.118 129 272 129Z" fill="#FFE8A7"/>
+<path id="Vector_4" d="M0 177C50 151.667 103.333 148.667 160 168C216.667 187.333 262.667 180.333 298 147L384 116V216H0V177Z" fill="#61ACB1"/>
+<path id="Vector_5" d="M0 170C61.3333 188 129.333 185.667 204 163C278.667 140.333 338.667 137.333 384 154V216H0V170Z" fill="#368A91"/>
+<path id="Vector_6" d="M0 201C70.6667 183.667 143.333 180 218 190C292.667 200 348 191.667 384 165V216H0V201Z" fill="#206373"/>
+</g>
+<defs>
+<clipPath id="clip0_0_41">
+<rect width="384" height="216" fill="white"/>
+</clipPath>
+</defs>
+</svg>
