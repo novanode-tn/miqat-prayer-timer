@@ -1,6 +1,6 @@
 # Publication checklist
 
-The owner asked for the extension to be published on the Chrome Web Store on 22 December 2026. The website has no hosting yet.
+The owner asked for the extension to be published on the Chrome Web Store on 22 December 2026. The website is live at https://miqat.novanode.tn on Cloudflare Workers.
 
 ## Extension
 
@@ -16,5 +16,5 @@ Keep any `.pem` signing key private and out of Git. The store signs its own copy
 
 ## Website
 
-- [ ] Choose hosting and set `SITE_URL`. Check HTTPS, geolocation and the social preview
-- [ ] After store approval, set `NEXT_PUBLIC_CHROME_STORE_URL` and rebuild
+- [x] Host on Cloudflare Workers with HTTPS and the social preview
+- [ ] After store approval, set `NEXT_PUBLIC_CHROME_STORE_URL` rebuild and deploy

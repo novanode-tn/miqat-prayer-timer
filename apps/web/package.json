@@ -5,11 +5,15 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "wrangler dev --port 3000",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "next": "^16",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
   }
 }

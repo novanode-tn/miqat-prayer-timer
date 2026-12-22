@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://miqat.novanode.tn"><b>Open Miqat</b></a> &nbsp;·&nbsp;
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#develop"><b>Develop</b></a> &nbsp;·&nbsp;
   <a href="PRIVACY.md"><b>Privacy</b></a> &nbsp;·&nbsp;
@@ -58,7 +59,9 @@ pnpm --filter extension dev         # extension with live reload
 | `pnpm qa`      | Drives both builds in Chromium. See [testing](docs/TESTING.md)           |
 | `pnpm artwork` | Recreates the images in this README and the store listing from the build |
 
-To set the public site address or the store link, copy `.env.example` to `apps/web/.env.local` and rebuild.
+The website is a static export on Cloudflare Workers. Run `pnpm --filter web build`, then `pnpm --filter web run deploy` to publish it. The address is set in `apps/web/wrangler.jsonc`.
+
+To change the address in social previews or add the store link, copy `.env.example` to `apps/web/.env.local` and rebuild.
 
 ### Where things live
 

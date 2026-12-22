@@ -12,7 +12,7 @@ Upload `release/chrome-web-store/miqat-1.0.0.zip`. Do not upload the `.crx` or `
 - **Language:** English, then add French and Arabic
 - **Screenshots:** `docs/store/1-countdown.png` to `5-cities.png`
 - **Small promo tile:** `docs/store/promo-440x280.png`
-- **Homepage:** https://github.com/novanode-tn/miqat-prayer-timer
+- **Homepage:** https://miqat.novanode.tn
 - **Support:** https://github.com/novanode-tn/miqat-prayer-timer/issues
 
 ### Description, English

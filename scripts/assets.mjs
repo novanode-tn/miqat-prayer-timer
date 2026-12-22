@@ -129,6 +129,22 @@ for (const app of ["web", "extension"]) {
   for (const n of [16, 32, 48, 128])
     await (await icon(n)).toFile(dir + n + ".png");
 }
+// Response headers for the website on Cloudflare Workers.
+writeFileSync(
+  "apps/web/public/_headers",
+  `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=()
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=86400
+/cities.json
+  Cache-Control: public, max-age=604800
+`,
+);
 await sharp("packages/assets/7-184-AfternoonPanorama.svg")
   .resize(1200, 630, { fit: "fill" })
   .flatten({ background: "#103e37" })
