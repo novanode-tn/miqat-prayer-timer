@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
 import { DateTime } from "luxon";
-import { schedule, state } from "./index";
-import { tunis, search, nearest } from "../location";
+import { badge, resolveMethod, schedule, state } from "./index";
+import { tunis, search, nearest, suggest } from "../location";
 import { readFileSync } from "node:fs";
 const day = "2026-06-12";
 const t = schedule(tunis, day, "MuslimWorldLeague", false);
@@ -62,6 +62,12 @@ test("offline multilingual lookup", () => {
   const rows = JSON.parse(
     readFileSync("packages/core/location/cities.json", "utf8"),
   );
+  const sousse = search(rows, "Hammam Sousse")[0];
+  const suggestions = search(rows, "", sousse);
+  expect(suggestions).toHaveLength(4);
+  expect(suggestions[0]).toBe(sousse);
+  expect(suggestions.every((c) => c.country === "TN")).toBe(true);
+  expect(search(rows, "San").every((c) => c.name.startsWith("San"))).toBe(true);
   expect(search(rows, "تونس")[0].country).toBe("TN");
   expect(search(rows, "Londres")[0].zone).toBe("Europe/London");
   expect(nearest(rows, 36.8065, 10.1815).country).toBe("TN");
@@ -76,4 +82,34 @@ test("an Isha after civil midnight remains the next prayer", () => {
     seconds: 60,
   });
   expect(state(times, midnight + 60000)).toMatchObject({ next: 0, sky: 5 });
+});
+test("automatic method follows the country unless one is chosen", () => {
+  expect(resolveMethod("auto", "EG")).toBe("Egyptian");
+  expect(resolveMethod("auto", "FR")).toBe("MuslimWorldLeague");
+  expect(resolveMethod("Turkey", "EG")).toBe("Turkey");
+  const tn = schedule(tunis, day, resolveMethod("auto", "TN"), false);
+  expect(tn[0]).toBe(t[0]);
+  expect(tn[5]).toBeGreaterThan(t[5]);
+});
+test("suggests a city from the time zone", () => {
+  expect(suggest("Africa/Tunis")).toMatchObject({ name: "Tunis", ar: "تونس" });
+  expect(suggest("Asia/Calcutta")?.country).toBe("IN");
+  expect(suggest("Asia/Kolkata")?.country).toBe("IN");
+  expect(suggest("Etc/UTC")).toBeUndefined();
+});
+test("badge counts down and wakes when its text changes", () => {
+  const at = 1e12,
+    min = 60000;
+  expect(badge(at, at - 129 * min)).toEqual({
+    value: 2,
+    unit: "hour",
+    changes: at - 119 * min,
+  });
+  expect(badge(at, at - 60 * min)).toMatchObject({ value: 1, unit: "hour" });
+  expect(badge(at, at - 59 * min)).toEqual({
+    value: 59,
+    unit: "minute",
+    changes: at - 58 * min,
+  });
+  expect(badge(at, at - 1)).toEqual({ value: 1, unit: "minute", changes: at });
 });

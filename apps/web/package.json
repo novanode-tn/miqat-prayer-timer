@@ -1,6 +1,7 @@
 {
   "private": true,
   "name": "web",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",

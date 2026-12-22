@@ -1,11 +1,12 @@
 {
   "private": true,
   "name": "extension",
+  "license": "MIT",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
-    "zip": "wxt zip"
+    "build": "wxt zip"
   },
   "devDependencies": {
     "wxt": "^0.20.0",

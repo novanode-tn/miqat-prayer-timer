@@ -1,3 +1,4 @@
+import zones from "./zones.json";
 export type City = {
   name: string;
   ar?: string;
@@ -31,29 +32,65 @@ function city([name, country, lat, lon, zone, aliases]: Row) {
   const ar = aliases.split("|").find((s) => /^[ء-ي ]+$/.test(s));
   return { name, ar, country, lat, lon, zone };
 }
+const canonical = (zone: string) => {
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions()
+      .timeZone;
+  } catch {
+    return zone;
+  }
+};
+/** Largest city in the device's time zone. Needs no permission or network. */
+export function suggest(
+  zone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): City | undefined {
+  const all = zones as unknown as Record<string, Row>;
+  // Browsers may report legacy names such as Asia/Calcutta.
+  const key =
+    zone in all ? zone : Object.keys(all).find((z) => canonical(z) === zone);
+  return key ? city(all[key]) : undefined;
+}
 export function cityName(c: City, lang: string) {
   return lang === "ar" && c.ar ? c.ar : c.name;
 }
-const normalize = (s: string) =>
+const ascii = /^[\x20-\x7e]*$/;
+const normalize = (s: string) => (ascii.test(s) ? s.toLowerCase() : fold(s));
+const fold = (s: string) =>
   s
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}|ـ/gu, "")
     .replace(/ى/g, "ي");
 let keys: string[][] = [];
-export function search(rows: Row[], query: string) {
+export function search(rows: Row[], query: string, current: City = tunis) {
   const q = normalize(query.trim());
-  if (!q) return rows.slice(0, 5).map(city);
+  if (!q) {
+    const suggestions = [current];
+    for (const row of rows) {
+      if (
+        row[1] === current.country &&
+        !suggestions.some((s) => s.name === row[0])
+      )
+        suggestions.push(city(row));
+      if (suggestions.length === 4) break;
+    }
+    return suggestions;
+  }
   const hits: City[] = [],
+    aliasHits: City[] = [],
+    aliasExact: City[] = [],
     exact: City[] = [];
   rows.some((r, i) => {
     const names = (keys[i] ??= normalize(r[0] + "|" + r[5]).split("|"));
-    if (names.includes(q)) exact.push(city(r));
-    else if (hits.length < 8 && names.some((n) => n.startsWith(q)))
-      hits.push(city(r));
+    if (names[0] === q) exact.push(city(r));
+    else if (hits.length < 8 && names[0].startsWith(q)) hits.push(city(r));
+    else if (aliasExact.length < 8 && names.includes(q))
+      aliasExact.push(city(r));
+    else if (aliasHits.length < 8 && names.some((n) => n.startsWith(q)))
+      aliasHits.push(city(r));
     return exact.length >= 8;
   });
-  return [...exact, ...hits].slice(0, 8);
+  return [...exact, ...hits, ...aliasExact, ...aliasHits].slice(0, 8);
 }
 export function nearest(rows: Row[], lat: number, lon: number) {
   const rad = Math.PI / 180;

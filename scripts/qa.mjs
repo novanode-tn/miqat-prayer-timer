@@ -5,21 +5,28 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 const ext = resolve("apps/extension/.output/chrome-mv3");
 mkdirSync("qa-output", { recursive: true });
-const ctx = await chromium.launchPersistentContext("", {
-  channel: "chromium",
-  executablePath: process.env.CHROMIUM_PATH,
-  headless: true,
-  args: ["--disable-extensions-except=" + ext, "--load-extension=" + ext],
-  locale: "en-GB",
-});
-const page = ctx.pages()[0] || (await ctx.newPage());
-page.setDefaultTimeout(6000);
 const errors = [];
-page.on("pageerror", (e) => {
-  errors.push(e.message);
-  console.error(e);
-});
-async function snap(name, width) {
+async function launch(extension) {
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    executablePath: process.env.CHROMIUM_PATH,
+    headless: true,
+    ignoreDefaultArgs: ["--hide-scrollbars"],
+    args: extension
+      ? ["--disable-extensions-except=" + ext, "--load-extension=" + ext]
+      : [],
+    locale: "en-GB",
+    timezoneId: "Africa/Tunis",
+  });
+  const page = ctx.pages()[0] || (await ctx.newPage());
+  page.setDefaultTimeout(10000);
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.error(e);
+  });
+  return { ctx, page };
+}
+async function snap(page, name, width) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1050);
   const file = "qa-output/" + name + ".png";
@@ -44,14 +51,15 @@ async function snap(name, width) {
     ]),
   );
 }
-try {
+async function website({ ctx, page }) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.clock.setFixedTime(new Date("2026-06-12T16:30:00Z"));
   await page.goto(process.env.QA_URL || "http://localhost:3000");
   await page.waitForSelector(".daily .row");
-  await snap("desktop", 610);
+  assert.match(await page.locator(".location").innerText(), /Tunis/);
+  await snap(page, "desktop", 610);
   await page.setViewportSize({ width: 390, height: 844 });
-  await snap("mobile", 195);
+  await snap(page, "mobile", 195);
   for (const hour of [3, 6, 12, 19, 22]) {
     await page.clock.setFixedTime(
       new Date("2026-06-12T" + String(hour).padStart(2, "0") + ":00:00Z"),
@@ -61,8 +69,54 @@ try {
         document.querySelector(".wide .phase" + index)?.style.opacity === "1",
       [3, 6, 12, 16, 19, 22].indexOf(hour),
     );
-    await snap("sky" + hour, 160);
+    await snap(page, "sky" + hour, 160);
   }
+  await page.setViewportSize({ width: 1690, height: 850 });
+  await page.locator(".hero .lang").click();
+  await page
+    .locator(".language-list")
+    .screenshot({ path: "qa-output/language.png" });
+  await page.locator(".language-list [lang=fr]").click();
+  await page.locator(".location").click();
+  await page.locator("input").fill("Hammam Sousse");
+  await page
+    .locator(".result")
+    .first()
+    .filter({ hasText: "Hammam Sousse" })
+    .click();
+  await page.waitForSelector('.wide .phase5[style*="opacity: 1"]');
+  await page.locator(".hero").screenshot({ path: "qa-output/night-wide.png" });
+  await page.locator(".location").click();
+  await page.waitForSelector(".result");
+  assert.equal(await page.locator(".result").count(), 4);
+  assert.ok(
+    (await page.locator(".result").allTextContents()).every((s) =>
+      s.includes("Tunisie"),
+    ),
+  );
+  const checkPicker = () =>
+    page.evaluate(() =>
+      ["dialog", ".panel", ".search", ".city-results"].every((s) => {
+        const el = document.querySelector(s);
+        return el.scrollHeight <= el.clientHeight;
+      }),
+    );
+  assert.ok(await checkPicker());
+  await page.locator("dialog").screenshot({ path: "qa-output/city-fr.png" });
+  await page.locator("input").fill("San");
+  await page.waitForFunction(
+    () => document.querySelectorAll(".result").length === 8,
+  );
+  await page
+    .locator("dialog")
+    .screenshot({ path: "qa-output/search-scroll.png" });
+  await page.locator(".result").last().focus();
+  assert.ok(
+    await page.locator(".city-results").evaluate((el) => el.scrollTop > 0),
+  );
+  assert.equal(await page.locator(".panel").evaluate((el) => el.scrollTop), 0);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date("2026-06-12T16:30:00Z"));
   await page.locator(".location").click();
   await page.locator(".locate").click();
@@ -70,14 +124,30 @@ try {
   await page.locator("input").fill("Paris");
   await page.locator(".result").first().filter({ hasText: "Paris" }).click();
   await page.locator("#themes button").nth(1).click();
-  await page.locator(".hero select").selectOption("fr");
-  await snap("fr", 185);
+  await page.locator(".hero .settings").click();
+  await page
+    .locator("dialog")
+    .screenshot({ path: "qa-output/settings-fr.png" });
+  await page.locator(".prefs-body").hover();
+  await page.mouse.wheel(0, 600);
+  await page.waitForFunction(
+    () => document.querySelector(".prefs-body").scrollTop > 0,
+  );
+  await page
+    .locator("dialog")
+    .screenshot({ path: "qa-output/settings-scroll.png" });
+  await page.locator(".close").click();
+  await snap(page, "fr", 185);
   await page.locator("#themes button").nth(2).click();
-  await page.locator(".hero select").selectOption("ar");
+  await page.locator(".hero .lang").focus();
+  await page.keyboard.press("ArrowUp");
+  await page.waitForSelector(".language-list [lang=ar]:focus");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("html[dir=rtl]");
   await page.reload();
   await page.waitForSelector("html[dir=rtl][data-theme=night]");
   assert.match(await page.locator(".location").innerText(), /Paris|باريس/);
-  await snap("rtl", 185);
+  await snap(page, "rtl", 185);
   await ctx.grantPermissions(["geolocation"], {
     origin: new URL(page.url()).origin,
   });
@@ -87,38 +157,109 @@ try {
   await page.waitForFunction(
     () => JSON.parse(localStorage.miqat).city.zone === "Asia/Tokyo",
   );
+}
+async function extension({ ctx, page }) {
   await page.goto("chrome://extensions/");
   const id = await page
     .locator("extensions-item")
     .filter({ hasText: "Miqat" })
     .getAttribute("id");
+  const worker =
+    ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent("serviceworker"));
+  const badge = () => worker.evaluate(() => chrome.action.getBadgeText({}));
+  const badgeIs = async (re) => {
+    for (let i = 0; i < 40 && !re.test(await badge()); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    assert.match(await badge(), re);
+  };
+  assert.equal(await badge(), "");
   await page.setViewportSize({ width: 384, height: 576 });
-  await page.goto("chrome-extension://" + id + "/popup.html");
-  await page.waitForSelector(".welcome");
-  await snap("setup");
-  await page.locator(".welcome button").last().click();
-  await page.locator("input").fill("Tunis");
-  await page.locator(".result").first().filter({ hasText: "Tunis" }).click();
-  await snap("popup");
+  await page.clock.setFixedTime(new Date("2026-06-12T16:30:00Z"));
+  const popup = "chrome-extension://" + id + "/popup.html";
+  await page.goto(popup);
+  await page.waitForSelector(".suggestion");
+  await snap(page, "setup");
+  await page.locator(".lang").click();
+  await page.locator(".language-list").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".language-list").waitFor({ state: "hidden" });
+
+  // The popup hands the location request to a tab, which saves the result.
+  await ctx.grantPermissions(["geolocation"]);
+  await ctx.setGeolocation({ latitude: 35.68, longitude: 139.69 });
+  const opened = ctx.waitForEvent("page");
+  await page.locator(".locate").click();
+  const tab = await opened;
+  await tab.waitForSelector(".popup .city");
+  assert.equal(
+    await tab.evaluate(
+      async () => (await chrome.storage.local.get("miqat")).miqat.city.zone,
+    ),
+    "Asia/Tokyo",
+  );
+  await tab.screenshot({ path: "qa-output/locate-tab.png" });
+  await badgeIs(/^\d+[hm]$/);
+  await tab.evaluate(() => chrome.storage.local.clear());
+  await badgeIs(/^$/);
+  page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 384, height: 576 });
+  await page.clock.setFixedTime(new Date("2026-06-12T16:30:00Z"));
+  await tab.close();
+  await page.goto(popup);
+  await page.locator(".welcome .primary").click();
+  await page.waitForSelector(".row");
+  await badgeIs(/^\d+[hm]$/);
+  assert.equal((await worker.evaluate(() => chrome.alarms.getAll())).length, 1);
+  assert.equal(await page.locator(".upcoming bdi").innerText(), "2:09:00");
+  assert.equal(await page.locator(".row.past").count(), 4);
+  await snap(page, "popup");
   await page.locator(".settings").click();
-  await snap("settings");
-  await page.locator(".choice").last().click();
+  await snap(page, "settings");
+  await page.locator(".toggle").first().click();
+  await badgeIs(/^$/);
+  await page.locator(".toggle").first().click();
+  await badgeIs(/^\d+[hm]$/);
+  await page.locator(".segmented button").nth(3).click();
+  await page.locator(".segmented [lang=ar]").click();
+  await badgeIs(/^\d+[سد]$/);
   await page.locator(".themes button").last().click();
-  await page.locator(".toggle").click();
-  await page.locator("select").last().selectOption("1");
+  await page.locator(".toggle").last().click();
+  await snap(page, "settings-ar");
+  await page.locator(".segmented button").nth(2).click();
+  await page.locator(".close").click();
+  const edges = await page
+    .locator(".row bdi")
+    .evaluateAll((all) =>
+      all.map((e) => Math.round(e.getBoundingClientRect().left)),
+    );
+  assert.equal(new Set(edges).size, 1, "Arabic times share an edge");
   await ctx.setOffline(true);
   await page.reload();
   await page.waitForSelector("html[dir=rtl][data-theme=night] .row");
   assert.equal(await page.locator(".row").count(), 6);
-  await snap("offline");
+  await snap(page, "offline");
   await page.clock.setFixedTime(new Date("2026-06-12T21:59:58Z"));
   await page.waitForSelector(".row.fajr small");
-  await snap("tomorrow");
+  await snap(page, "tomorrow");
   await page.clock.setFixedTime(new Date("2026-06-12T23:00:01Z"));
   await page.waitForFunction(() => !document.querySelector(".row.fajr small"));
   await page.waitForSelector(".row.fajr[aria-current=true]");
   console.log("midnight rollover passed");
-  assert.deepEqual(errors, []);
-} finally {
-  await ctx.close();
 }
+async function run(test, withExtension) {
+  const browser = await launch(withExtension);
+  try {
+    await test(browser);
+  } finally {
+    await browser.ctx.close();
+  }
+}
+// Pass "website" or "extension" to run one half.
+const only = process.argv[2];
+const results = await Promise.allSettled([
+  only !== "extension" && run(website, false),
+  only !== "website" && run(extension, true),
+]);
+for (const r of results) if (r.status === "rejected") throw r.reason;
+assert.deepEqual(errors, []);

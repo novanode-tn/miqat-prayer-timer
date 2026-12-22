@@ -1,14 +1,16 @@
 {
   "private": true,
   "name": "miqat",
+  "license": "MIT",
   "packageManager": "pnpm@9.15.4",
   "scripts": {
     "assets": "node scripts/assets.mjs",
     "dev": "pnpm --filter web dev",
     "test": "vitest run packages",
     "check": "tsc --noEmit",
-    "build": "pnpm assets && pnpm --filter web build && pnpm --filter extension zip",
-    "qa": "node scripts/qa.mjs"
+    "build": "pnpm assets && pnpm --filter web --filter extension --parallel run build",
+    "qa": "node scripts/qa.mjs && node scripts/qa-alerts.mjs",
+    "artwork": "node scripts/artwork.mjs"
   },
   "dependencies": {
     "adhan": "^4.4.6",

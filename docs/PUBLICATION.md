@@ -1,11 +1,20 @@
 # Publication checklist
 
-No deployment or store submission is authorized by this build.
+The owner asked for the extension to be published on the Chrome Web Store on 22 December 2026. The website has no hosting yet.
 
-- [ ] Confirm branding rights, third-party notices, privacy copy, support contact and the public privacy policy URL.
-- [ ] Review the city snapshot, location consent flow, calculation defaults and translation quality with native speakers.
-- [ ] Complete the manual accessibility, device and browser checks in TESTING.md.
-- [ ] Prepare hosting, HTTPS, SITE_URL, social preview and cache settings. Verify geolocation on the production origin.
-- [ ] Prepare Chrome Web Store developer access, localized listing, screenshots, permission explanations, data disclosures and versioned ZIP.
-- [ ] Obtain explicit approval before publishing the website or submitting the extension.
-- [ ] After store approval, configure NEXT_PUBLIC_CHROME_STORE_URL, rebuild and verify both installation links before an approved deployment.
+## Extension
+
+- [x] License, third-party notices and privacy policy
+- [x] Localized name and description, icons, screenshots and promo tile
+- [x] Permission explanations and listing text in [STORE_LISTING.md](STORE_LISTING.md)
+- [x] Push `PRIVACY.md` to `main` so the policy link works
+- [ ] In desktop Chrome, try the toolbar countdown, the location prompt and the notification prompt
+- [ ] Ask a native speaker to review the French and Arabic text
+- [ ] Upload the ZIP, complete the privacy form and submit for review
+
+Keep any `.pem` signing key private and out of Git. The store signs its own copy.
+
+## Website
+
+- [ ] Choose hosting and set `SITE_URL`. Check HTTPS, geolocation and the social preview
+- [ ] After store approval, set `NEXT_PUBLIC_CHROME_STORE_URL` and rebuild

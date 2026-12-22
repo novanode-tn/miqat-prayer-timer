@@ -122,14 +122,49 @@ header,
   font-weight: 600;
   min-height: 36px;
 }
-.lang select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+.language-picker {
+  position: relative;
+  z-index: 2;
 }
-.lang:focus-within {
-  outline: 2px solid var(--gold);
+.lang {
+  padding: 0 8px;
+  border-radius: 12px;
+  gap: 9px;
+}
+.lang:hover,
+.lang[aria-expanded="true"] {
+  background: #ffffff20;
+  opacity: 1;
+}
+.lang[aria-expanded="true"] img {
+  transform: rotate(180deg);
+}
+.language-list {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  background: var(--paper);
+  color: var(--ink);
+  width: 164px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 10px 30px #071e1b30;
+}
+.language-list .choice {
+  height: 42px;
+  margin: 0;
+  width: 100%;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.language-list .choice img {
+  width: 18px;
+}
+.choice:hover,
+.result:hover {
+  background: var(--wash);
+  opacity: 1;
 }
 .city span {
   overflow: hidden;
@@ -178,6 +213,13 @@ header,
   overflow: hidden;
   border-radius: 16px;
 }
+.in-tab,
+.in-tab body {
+  background: var(--soft);
+}
+.in-tab body {
+  margin: 8vh auto;
+}
 .banner {
   isolation: isolate;
   position: relative;
@@ -204,11 +246,13 @@ header,
   text-shadow: 0 1px 3px #0002;
 }
 .upcoming > div:first-child {
-  color: #fff0c2;
+  color: var(--gold);
 }
 .upcoming bdi {
   display: block;
-  font-size: 44px;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  font-size: 41px;
   line-height: 58px;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -216,8 +260,11 @@ header,
 .upcoming bdi {
   margin-inline-start: -2px;
 }
-.twelve .upcoming bdi {
-  font-size: 33px;
+.upcoming bdi.long {
+  font-size: 36px;
+}
+[dir="rtl"] .upcoming bdi {
+  text-align: right;
 }
 .popup .schedule {
   padding: 0 14px;
@@ -248,6 +295,10 @@ small {
   height: 44px;
   padding: 0 15px;
 }
+/* A bdi holding only digits resolves to ltr, which flips its margins. */
+.row bdi {
+  direction: inherit;
+}
 .row bdi,
 .row small {
   margin-inline-start: auto;
@@ -259,6 +310,7 @@ small {
 .choice[aria-pressed="true"] {
   background: var(--soft);
 }
+.row.past,
 .popup .sunrise {
   color: var(--muted);
   font-weight: 400;
@@ -270,7 +322,21 @@ small {
   margin-inline-end: 10px;
 }
 .welcome {
-  padding: 36px 24px;
+  padding: 24px 24px 0;
+}
+.suggestion {
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.suggestion small {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
 }
 .welcome p,
 .search p,
@@ -278,7 +344,7 @@ small {
   color: var(--muted);
 }
 .welcome p {
-  margin: 20px 0 77px;
+  margin: 20px 0 48px;
 }
 .welcome button,
 .locate,
@@ -289,20 +355,33 @@ input {
   background: var(--soft);
   margin-bottom: 12px;
 }
-button.locate {
+button.locate,
+.welcome .primary {
   background: var(--dark);
   color: white;
+}
+.welcome .locate {
+  background: none;
+  color: inherit;
+  height: 40px;
+  margin: 0;
+}
+[data-theme="night"] :is(.search .locate, .welcome .primary) {
+  background: #3a5488;
 }
 h2 {
   letter-spacing: -0.04em;
   font-size: 28px;
   font-weight: 600;
 }
+
 .panel {
-  overflow: auto;
-  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .panel header {
+  flex: none;
   background: var(--dark);
   height: 70px;
 }
@@ -319,24 +398,100 @@ h2 {
 [data-theme="night"] .prefs .close img {
   filter: brightness(0) invert(1);
 }
-.search,
-.prefs {
-  padding: 24px;
+.panel :is(.prefs-body, .city-results, .search) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 60%, transparent) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+  .panel :is(.prefs-body, .city-results, .search) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .panel ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .panel ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .panel ::-webkit-scrollbar-button {
+    display: none;
+  }
+  .panel ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    background-clip: padding-box;
+    border-radius: 10px;
+  }
+  .panel ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+  }
+}
+.prefs-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px 24px;
+  margin: 0 6px 12px;
+  scroll-padding-block: 10px;
+}
+.prefs-body:focus-visible {
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+.prefs-body > h3:first-child {
+  margin-top: 12px;
+}
+.search {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 24px 12px;
+}
+.search > :not(.city-results) {
+  flex: none;
+}
+.city-results {
+  max-height: 256px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 64px;
+  margin-inline: -6px -18px;
+  padding-inline: 6px 10px;
+}
+.result:focus-visible {
+  outline-offset: -3px;
+}
+.result span {
+  overflow-wrap: anywhere;
 }
 .search h2,
 .search p {
   margin-bottom: 16px;
+}
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  background: var(--ink);
+  width: 16px;
+  height: 16px;
+  mask: url("/assets/5-140-Close.svg") center/contain no-repeat;
+  cursor: pointer;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+  font-weight: 500;
 }
 input {
   padding: 0 20px;
   font-weight: 600;
 }
 .result {
-  min-height: 70px;
+  min-height: 64px;
   text-align: start;
   border-bottom: 1px solid var(--edge);
   width: 100%;
-  padding: 6px;
+  padding: 6px 10px;
 }
 .result small {
   display: block;
@@ -344,13 +499,48 @@ input {
 }
 .result b {
   font-size: 22px;
+  color: var(--muted);
 }
 .prefs h2 {
   font-size: 25px;
+  padding: 24px;
+  flex: none;
 }
 .prefs h3 {
-  font-size: 16px;
-  margin: 35px 0 16px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 28px 0 14px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.segmented {
+  display: flex;
+  background: var(--wash);
+  border-radius: 11px;
+  padding: 3px;
+}
+.option > .segmented:only-child {
+  flex: 1;
+}
+.segmented:only-child button {
+  flex: 1;
+}
+.segmented button {
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 0 12px;
+  min-height: 32px;
+}
+.segmented [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 .themes {
   display: flex;
@@ -394,11 +584,15 @@ input {
   outline-offset: 1px;
 }
 .toggle {
-  margin: 30px 0 40px;
+  margin: 8px 0;
+  min-height: 32px;
+  gap: 12px;
+  text-align: start;
   width: 100%;
   font-size: 15px;
 }
 .toggle i {
+  flex: none;
   width: 42px;
   height: 24px;
   border-radius: 20px;
@@ -431,12 +625,14 @@ input {
   filter: brightness(0) invert(1);
 }
 .prefs .method {
-  display: grid;
-  grid-template-columns: 1fr;
-  margin-top: 36px;
+  font-size: 15px;
+  margin: 0 0 12px;
 }
-.prefs .method select {
-  max-width: 100%;
+.method small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
 }
 .themes .sky img {
   width: 100%;
@@ -450,9 +646,6 @@ input {
 .city img {
   flex-shrink: 0;
 }
-:lang(fr) .welcome p {
-  margin-bottom: 50px;
-}
 :lang(fr) .row {
   gap: 8px;
 }
@@ -465,11 +658,21 @@ input {
   gap: 8px;
 }
 .prefs select {
-  background: var(--soft);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23808f94' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-color: var(--soft);
   padding: 10px;
+  padding-inline-end: 30px;
+  text-overflow: ellipsis;
   border-radius: 10px;
   max-width: 52%;
   font-size: 14px;
+  font-weight: 600;
+}
+[dir="rtl"] .prefs select {
+  background-position: left 11px center;
 }
 .privacy {
   font-size: 14px;

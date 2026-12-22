@@ -1,4 +1,4 @@
-import type { Method } from "../core/prayers";
+import type { MethodChoice } from "../core/prayers";
 import type { City } from "../core/location";
 import type { Lang } from "../i18n";
 export const themes = ["palm", "sand", "night"] as const;
@@ -7,17 +7,21 @@ export type Prefs = {
   lang: Lang;
   theme: (typeof themes)[number];
   dynamic: boolean;
-  method: Method;
+  method: MethodChoice;
   hanafi: boolean;
   h12: boolean;
+  badge: boolean;
+  notify: boolean;
 };
 export const defaults: Prefs = {
   lang: "en",
   theme: "palm",
   dynamic: true,
-  method: "MuslimWorldLeague",
+  method: "auto",
   hanafi: false,
   h12: false,
+  badge: true,
+  notify: false,
 };
 export async function read(extension: boolean): Promise<Prefs> {
   const lang = navigator.language.split("-")[0];

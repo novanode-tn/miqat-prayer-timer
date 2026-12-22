@@ -1,47 +1,120 @@
-# Miqat • ميقات
+<p align="center">
+  <img src="docs/images/miqat.png" alt="Miqat • ميقات. Your prayers, always in sight." width="100%">
+</p>
 
-Your prayers, always in sight.
+<p align="center">
+  A calm prayer timer for Chrome and the web.<br>
+  Local times, a countdown on your toolbar, and a sky that follows the day.
+</p>
 
-Miqat runs as a Next.js App Router website and a WXT React Chrome popup. Both consume the same TypeScript source under packages. No account, remote script, geocoding API key or application backend is required.
+<p align="center">
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#develop"><b>Develop</b></a> &nbsp;·&nbsp;
+  <a href="PRIVACY.md"><b>Privacy</b></a> &nbsp;·&nbsp;
+  <a href="#license"><b>License</b></a>
+</p>
 
-## Run locally
+<p align="center">
+  <img src="docs/images/themes.png" alt="The Miqat popup in the Palm theme in English, the Sand theme in French and the Night theme in Arabic" width="100%">
+</p>
 
-Use Node 22.14 or later and pnpm 9.15.4. From the repository root run
+## What it does
+
+- **Keeps the next prayer in sight.** The time left shows on the Chrome icon. Click it for the countdown and today’s schedule.
+- **Starts in one tap.** Miqat suggests a city from your time zone. You can also search 70,000 cities or use your location.
+- **Fits your practice.** It picks a calculation method for your country. You can choose from 12 methods and switch to Hanafi Asr.
+- **Reminds you, if you ask.** Prayer-time notifications are off until you turn them on.
+- **Speaks three languages.** English, French and Arabic, with a full right-to-left layout.
+- **Stays private.** No account, no tracking and no server. Times are calculated on your device and work offline.
+
+> [!NOTE]
+> Calculated times can differ from your mosque’s schedule by a few minutes. Follow your local mosque where they differ.
+
+## Install
+
+The Chrome Web Store listing is on its way. Until then, build the extension and load it yourself:
+
+1. Follow [Develop](#develop) and run `pnpm build`.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select `apps/extension/.output/chrome-mv3`.
+4. Open the Extensions menu and pin Miqat.
+
+## Develop
+
+You need Node 22.14 or later and pnpm 9.15.4.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm assets
-pnpm dev
+pnpm dev                            # website at http://localhost:3000
+pnpm --filter extension dev         # extension with live reload
 ```
 
-Visit http://localhost:3000. The website opens with calculated times for Tunis. Select the city above the countdown to change it. The popup starts with location setup. Browser language is detected once preferences are initialized. Use the sliders button for settings, then scroll for calculation options.
+| Command        | What it does                                                             |
+| -------------- | ------------------------------------------------------------------------ |
+| `pnpm check`   | Checks types                                                             |
+| `pnpm test`    | Tests calculations, time zones and city search                           |
+| `pnpm build`   | Builds the website and the extension ZIP                                 |
+| `pnpm qa`      | Drives both builds in Chromium. See [testing](docs/TESTING.md)           |
+| `pnpm artwork` | Recreates the images in this README and the store listing from the build |
 
-For extension development run `pnpm --filter extension dev` after generating assets. For release builds run
+To set the public site address or the store link, copy `.env.example` to `apps/web/.env.local` and rebuild.
+
+### Where things live
+
+| Folder            | Contents                                                  |
+| ----------------- | --------------------------------------------------------- |
+| `apps/extension`  | Chrome extension: popup, toolbar countdown, notifications |
+| `apps/web`        | Next.js website                                           |
+| `packages/core`   | Prayer calculations and city search                       |
+| `packages/ui`     | Interface and themes shared by both apps                  |
+| `packages/i18n`   | English, French and Arabic text                           |
+| `packages/assets` | Original vector artwork                                   |
+
+The interface follows the [Miqat Figma file](https://www.figma.com/design/iUwqYee78NmdRZbzIN41C6/?node-id=0-1).
+
+<details>
+<summary><b>How times are calculated</b></summary>
+
+<br>
+
+Miqat uses [Adhan](https://github.com/batoulapps/adhan-js) for the astronomy and [Luxon](https://moment.github.io/luxon/) for time zones. The city’s time zone decides the date and the displayed time, even when your device is elsewhere.
+
+**Automatic** uses the national convention for Bangladesh, Canada, Egypt, India, Kuwait, Pakistan, Qatar, Saudi Arabia, Singapore, Tunisia, Türkiye, the UAE and the US. Everywhere else uses Muslim World League.
+
+At latitudes of 48° or more, night prayers use one seventh of the night. Where the sun gives no complete schedule, Miqat estimates one from 48.5° at the same longitude.
+
+</details>
+
+<details>
+<summary><b>Refreshing the city list</b></summary>
+
+<br>
+
+Download `cities5000.zip` from the [GeoNames export](https://download.geonames.org/export/dump/) into the project root and run:
 
 ```sh
-pnpm check
-pnpm test
-pnpm build
-pnpm --filter web start
+node scripts/assets.mjs --refresh
 ```
 
-Open chrome://extensions, enable developer mode, choose Load unpacked and select `apps/extension/.output/chrome-mv3`. The distributable is `apps/extension/.output/extension-1.0.0-chrome.zip`. Extract the ZIP first if loading from the archive. The generated web production output lives in apps/web/.next.
+Commit the updated `packages/core/location/cities.json` and `zones.json`.
 
-Copy .env.example to apps/web/.env.local to customize the canonical origin for social metadata and the Chrome listing. Leave NEXT_PUBLIC_CHROME_STORE_URL empty until an approved listing exists. A disabled coming-soon label is shown until then. Rebuild after changing either variable.
+</details>
 
-## Design and code
+## Contributing
 
-- [Approved Figma page](https://www.figma.com/design/iUwqYee78NmdRZbzIN41C6/?node-id=0-1) contains identity 1:2, theme screens 5:16, skies 5:17, setup 5:419 and web frames 7:184 and 7:380. Original vector exports in packages/assets use frame IDs and layer names. Identical files are stored once.
-- packages/ui contains shared React views, semantic CSS tokens and the timer hook. Plain CSS handles responsive layout, transitions and reduced motion. The desktop and mobile afternoon use the approved panoramas. Other periods scale the six-sky source illustrations. Turning off dynamic wallpaper fixes the afternoon sky.
-- packages/i18n and packages/config provide i18next resources and local preferences. The website uses localStorage and Chrome uses chrome.storage.local. Storage is separate for each surface.
-- packages/core/prayers combines Adhan and Luxon. Calculations default to Muslim World League with standard Asr and 24-hour display. The selected IANA zone controls calendar rollover and display even if the device is elsewhere. The timer considers adjacent solar days, skips sunrise and updates from the system clock. The next Fajr replaces the Fajr row with a tomorrow label after Isha.
-- At absolute latitudes of 48° or more the engine uses one seventh of the night. Elsewhere it uses the middle of the night. When a full ordered schedule is unavailable it estimates using 48.5° in the same hemisphere at the same longitude. These are estimates. Consult the local mosque for local practice.
-- All fonts are self-hosted. Fontsource Inter and Tajawal licenses are copied into each build. The only required extension permission is storage. The optional geolocation permission is requested by the location button.
+Bug reports, translations and corrections to calculation methods are welcome. Open an [issue](https://github.com/novanode-tn/miqat-prayer-timer/issues) before a large change. Run `pnpm check` and `pnpm test` before a pull request.
 
-## City data and privacy
+## License
 
-Derived from the [GeoNames cities5000 download](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The included 70,266 records are population-sorted, reduced to city, country, coordinates, time zone and selected Latin and Arabic aliases. Alias coverage varies. The app loads this index when needed. Device coordinates only select the nearest listed city on-device. Calculations and storage use that city's center. Near a border or in a small town, confirm the selected city and country. The browser or OS controls the positioning process.
+Miqat’s code and artwork are free to use, change and share, including commercially, under the [MIT license](LICENSE). Keep the license notice with your copy.
 
-To refresh, download cities5000.zip from the linked directory into the repository root and run `node scripts/assets.mjs --refresh`. Keep the generated packages/core/location/cities.json in source control. Routine builds work from that snapshot.
+Some included work has its own terms:
 
-See [QA](docs/TESTING.md), [release checklist](docs/PUBLICATION.md), [plan](PLAN.md) and [task status](TASKS.md).
+| Work                                                                           | License                                                   |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| City data from [GeoNames](https://www.geonames.org/), filtered and reformatted | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Inter and Tajawal fonts                                                        | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Adhan, Luxon, i18next, React, Next.js                                          | MIT                                                       |
+
+Both builds include the full notices.

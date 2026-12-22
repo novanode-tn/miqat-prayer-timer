@@ -75,7 +75,11 @@ export default function Page() {
             <Install m={m} />
           </div>
         </header>
-        <button className="location" onClick={() => open("city")}>
+        <button
+          className="location"
+          style={{ visibility: m.ready ? "visible" : "hidden" }}
+          onClick={() => open("city")}
+        >
           {cityName(city, p.lang)}, {m.countries.of(city.country)}{" "}
           <img src="/assets/7-184-CityMenu.svg" alt="" />
         </button>

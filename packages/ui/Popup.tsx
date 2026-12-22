@@ -31,7 +31,14 @@ export function Sky({ sky, wide = false }: { sky: number; wide?: boolean }) {
               <img alt="" src={path("7-184-AfternoonPanorama")} />
             </picture>
           ) : (
-            <img alt="" src={path("5-17-SkyAndHills" + (5 - i || ""))} />
+            <>
+              {wide && (
+                <div className="hill-extension">
+                  <img alt="" src={path("5-17-SkyAndHills" + (5 - i || ""))} />
+                </div>
+              )}
+              <img alt="" src={path("5-17-SkyAndHills" + (5 - i || ""))} />
+            </>
           )}
         </div>
       ))}
@@ -46,22 +53,97 @@ export function Logo({ m, web = false }: { m: Model; web?: boolean }) {
     </strong>
   );
 }
+function LanguageChoices({ m, onSelect }: { m: Model; onSelect?: () => void }) {
+  return Object.entries(languages).map(([lang, value]) => (
+    <button
+      className="choice"
+      key={lang}
+      lang={lang}
+      aria-pressed={m.p.lang === lang}
+      onClick={() => {
+        m.change({ lang: lang as Lang });
+        onSelect?.();
+      }}
+    >
+      <bdi>{value}</bdi>
+      {m.p.lang === lang && <img alt="" src={path("5-140-Selected")} />}
+    </button>
+  ));
+}
 export function Language({ m }: { m: Model }) {
+  const [expanded, toggle] = useState(false);
+  const root = React.useRef<HTMLDivElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const id = React.useId();
+  function close() {
+    toggle(false);
+    trigger.current?.focus();
+  }
+  useEffect(() => {
+    if (!expanded) return;
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) toggle(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [expanded]);
   return (
-    <label className="lang">
-      {m.p.lang.toUpperCase()} <img alt="" src={path("5-92-CityMenu")} />
-      <select
-        aria-label={m.t("language")}
-        value={m.p.lang}
-        onChange={(e) => m.change({ lang: e.target.value as Lang })}
+    <div
+      className="language-picker"
+      ref={root}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && expanded) {
+          e.stopPropagation();
+          close();
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const step = e.key === "ArrowDown" ? 1 : -1;
+          toggle(true);
+          requestAnimationFrame(() => {
+            const options = Array.from(
+              root.current?.querySelectorAll<HTMLButtonElement>(".choice") ??
+                [],
+            );
+            const active = options.indexOf(
+              document.activeElement as HTMLButtonElement,
+            );
+            options[
+              active < 0
+                ? step === 1
+                  ? 0
+                  : options.length - 1
+                : (active + step + options.length) % options.length
+            ]?.focus();
+          });
+        }
+      }}
+    >
+      <button
+        ref={trigger}
+        className="lang"
+        aria-label={m.t("language") + ", " + languages[m.p.lang]}
+        aria-expanded={expanded}
+        aria-controls={expanded ? id : undefined}
+        onClick={() => toggle(!expanded)}
       >
-        {Object.entries(languages).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
-      </select>
-    </label>
+        {m.p.lang.toUpperCase()}
+        <img alt="" src={path("5-92-CityMenu")} />
+      </button>
+      {expanded && (
+        <div
+          id={id}
+          className="language-list"
+          role="group"
+          aria-label={m.t("language")}
+        >
+          <LanguageChoices m={m} onSelect={close} />
+        </div>
+      )}
+    </div>
   );
 }
 export function Controls({ m, city = false }: { m: Model; city?: boolean }) {
@@ -103,7 +185,11 @@ export function Schedule({ m }: { m: Model }) {
           <div
             key={name}
             aria-current={current.next === i ? "true" : undefined}
-            className={"row " + name}
+            className={
+              "row " +
+              name +
+              (times[i] <= m.now && current.next !== i ? " past" : "")
+            }
           >
             <img
               alt=""
@@ -122,17 +208,7 @@ export function Schedule({ m }: { m: Model }) {
   );
 }
 export function Popup({ m }: { m: Model }) {
-  const { t, p, current, time } = m;
-  const s = current.seconds,
-    h = Math.floor(s / 3600),
-    min = Math.floor(s / 60) % 60;
-  const duration = [
-    h && h + " " + t("hour"),
-    min && min + " " + t("minute"),
-    (s % 60) + " " + t("second"),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const { t, p, current, time, guess } = m;
   const setup = m.extension && !p.city;
   return (
     <div className="popup">
@@ -144,20 +220,40 @@ export function Popup({ m }: { m: Model }) {
         </header>
         {!setup && (
           <div className="upcoming">
-            <div>{t("next", { name: t(names[current.next]) })}</div>
-            <bdi>{time(current.target)}</bdi>
-            <div role="timer" aria-label={current.clock}>
-              {t("duration", { time: duration })}
-            </div>
+            <div>{t("until", { name: t(names[current.next]) })}</div>
+            <bdi
+              role="timer"
+              className={current.seconds >= 36000 ? "long" : undefined}
+            >
+              {current.clock.replace(/^0/, "")}
+            </bdi>
+            <div>{t("atTime", { time: time(current.target) })}</div>
           </div>
         )}
       </div>
       {setup ? (
         <div className="welcome">
           <h2>{t("setup")}</h2>
-          <p>{t("hint")}</p>
+          {guess ? (
+            <>
+              <div className="suggestion">
+                {cityName(guess, p.lang)}, {m.countries.of(guess.country)}
+                <small>{t("suggested")}</small>
+              </div>
+              <button
+                className="primary"
+                onClick={() => m.change({ city: guess })}
+              >
+                {t("useCity", { city: cityName(guess, p.lang) })}
+              </button>
+            </>
+          ) : (
+            <p>{t("hint")}</p>
+          )}
+          <button onClick={() => m.open("city")}>
+            {t(guess ? "another" : "choose")}
+          </button>
           <Locate m={m} />
-          <button onClick={() => m.open("city")}>{t("choose")}</button>
         </div>
       ) : (
         <Schedule m={m} />
@@ -193,23 +289,32 @@ export function Themes({ m }: { m: Model }) {
     </div>
   );
 }
+// Chrome closes a popup when a site-permission prompt takes focus, so the
+// extension asks for the location from a full tab instead.
+const locateTab = "?locate";
 function Locate({ m }: { m: Model }) {
   const [busy, set] = useState(false);
   const active = React.useRef(true);
   useEffect(() => {
     active.current = true;
+    if (m.extension && location.search === locateTab) {
+      history.replaceState(null, "", location.pathname + "?tab");
+      void locate();
+    }
     return () => {
       active.current = false;
     };
   }, []);
   async function locate() {
+    if (m.extension && !location.search) {
+      await chrome.tabs.create({
+        url: chrome.runtime.getURL("popup.html" + locateTab),
+      });
+      window.close();
+      return;
+    }
     set(true);
     try {
-      if (
-        m.extension &&
-        !(await chrome.permissions.request({ permissions: ["geolocation"] }))
-      )
-        throw Error();
       const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
         navigator.geolocation.getCurrentPosition(resolve, reject, {
           timeout: 10000,
@@ -245,8 +350,8 @@ function Search({ m }: { m: Model }) {
       .catch(() => fail(true));
   }, []);
   const results = useMemo(
-    () => (rows ? search(rows, query) : []),
-    [rows, query],
+    () => (rows ? search(rows, query, m.city) : []),
+    [rows, query, m.city],
   );
   const { t } = m;
   function choose(city: City) {
@@ -269,7 +374,7 @@ function Search({ m }: { m: Model }) {
           type="search"
           autoFocus
           aria-label={t("choose")}
-          placeholder={t("choose")}
+          placeholder={t("searchCity")}
           value={query}
           onChange={(e) => type(e.target.value)}
           onKeyDown={(e) => {
@@ -279,15 +384,17 @@ function Search({ m }: { m: Model }) {
         {!results.length && (
           <p role="status">{error ? t("error") : rows ? t("empty") : "…"}</p>
         )}
-        {results.map((city, i) => (
-          <button className="result" key={i} onClick={() => choose(city)}>
-            <span>
-              {cityName(city, m.p.lang)}
-              <small>{m.countries.of(city.country)}</small>
-            </span>
-            <b>›</b>
-          </button>
-        ))}
+        <div className="city-results" key={query}>
+          {results.map((city, i) => (
+            <button className="result" key={i} onClick={() => choose(city)}>
+              <span>
+                {cityName(city, m.p.lang)}
+                <small>{m.countries.of(city.country)}</small>
+              </span>
+              <b>›</b>
+            </button>
+          ))}
+        </div>
       </div>
     </>
   );
@@ -310,9 +417,72 @@ export function Privacy({ m }: { m: Model }) {
     </div>
   );
 }
+function Toggle({
+  label,
+  on,
+  onChange,
+}: {
+  label: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      className="toggle"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+    >
+      {label}
+      <i />
+    </button>
+  );
+}
+function Segmented<T extends string | boolean>({
+  label,
+  hideLabel,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  hideLabel?: boolean;
+  value: T;
+  options: [T, string][];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="option">
+      {!hideLabel && <span>{label}</span>}
+      <div className="segmented" role="group" aria-label={label}>
+        {options.map(([key, text]) => (
+          <button
+            key={String(key)}
+            lang={typeof key === "string" ? key : undefined}
+            aria-pressed={key === value}
+            onClick={() => onChange(key)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 export function Panel({ m }: { m: Model }) {
   const { p, t, change } = m,
     settings = m.panel === "settings";
+  async function notify(on: boolean) {
+    // The background worker also records a grant, in case the popup closes.
+    if (
+      on &&
+      !(await chrome.permissions
+        .request({ permissions: ["notifications"] })
+        .catch(() => false))
+    )
+      return;
+    change({ notify: on });
+  }
   return (
     <div className={"panel " + (settings ? "prefs" : "")}>
       <button
@@ -325,60 +495,78 @@ export function Panel({ m }: { m: Model }) {
       {settings ? (
         <>
           <h2>{t("settings")}</h2>
-          <h3>{t("theme")}</h3>
-          <Themes m={m} />
-          <button
-            className="toggle"
-            role="switch"
-            aria-checked={p.dynamic}
-            onClick={() => change({ dynamic: !p.dynamic })}
+          <div
+            className="prefs-body"
+            tabIndex={0}
+            role="region"
+            aria-label={t("settings")}
           >
-            {t("sky")}
-            <i />
-          </button>
-          <h3>{t("language")}</h3>
-          {Object.entries(languages).map(([lang, value]) => (
-            <button
-              className="choice"
-              key={lang}
-              aria-pressed={p.lang === lang}
-              onClick={() => change({ lang: lang as Lang })}
-            >
-              {value}
-              {lang === p.lang && (
-                <img alt="" src={path("5-140-Selected")} />
-              )}{" "}
-            </button>
-          ))}
-          <label className="method">
-            {t("method")}
-            <select
-              value={p.method}
-              onChange={(e) =>
-                change({ method: e.target.value as typeof p.method })
-              }
-            >
-              {methods.map((x) => (
-                <option key={x} value={x}>
-                  {t(x)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {(["hanafi", "h12"] as const).map((k, i) => (
-            <label key={k}>
-              {t(i ? "format" : "asr")}
+            <h3>{t("prayerOptions")}</h3>
+            <label className="method">
+              <span>
+                {t("method")}
+                {p.method === "auto" && <small>{t(m.method)}</small>}
+              </span>
               <select
-                value={Number(p[k])}
-                onChange={(e) => change({ [k]: !!Number(e.target.value) })}
+                value={p.method}
+                onChange={(e) =>
+                  change({ method: e.target.value as typeof p.method })
+                }
               >
-                <option value="0">{i ? "24" : t("standard")}</option>
-                <option value="1">{i ? "12" : t("hanafi")}</option>
+                {(["auto", ...methods] as const).map((x) => (
+                  <option key={x} value={x}>
+                    {t(x)}
+                  </option>
+                ))}
               </select>
             </label>
-          ))}
-          <h3>{t("privacy")}</h3>
-          <Privacy m={m} />
+            <Segmented
+              label={t("asrTime")}
+              value={p.hanafi}
+              options={[
+                [false, t("standard")],
+                [true, t("hanafi")],
+              ]}
+              onChange={(hanafi) => change({ hanafi })}
+            />
+            <Segmented
+              label={t("format")}
+              value={p.h12}
+              options={[
+                [false, "24 " + t("hour")],
+                [true, "12 " + t("hour")],
+              ]}
+              onChange={(h12) => change({ h12 })}
+            />
+            {m.extension && (
+              <>
+                <h3>{t("reminders")}</h3>
+                <Toggle
+                  label={t("badge")}
+                  on={p.badge}
+                  onChange={(badge) => change({ badge })}
+                />
+                <Toggle label={t("notify")} on={p.notify} onChange={notify} />
+              </>
+            )}
+            <h3>{t("appearance")}</h3>
+            <Themes m={m} />
+            <Toggle
+              label={t("sky")}
+              on={p.dynamic}
+              onChange={(dynamic) => change({ dynamic })}
+            />
+            <h3>{t("language")}</h3>
+            <Segmented
+              label={t("language")}
+              hideLabel
+              value={p.lang}
+              options={Object.entries(languages) as [Lang, string][]}
+              onChange={(lang) => change({ lang })}
+            />
+            <h3>{t("privacy")}</h3>
+            <Privacy m={m} />
+          </div>
         </>
       ) : (
         <Search m={m} />

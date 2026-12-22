@@ -13,4 +13,8 @@ See TASKS.md for status.
 - The shared engine, GeoNames index and i18next resources feed both React surfaces. CSS variables and regular CSS implement the themes and responsive layouts.
 - WXT built the MV3 popup and ZIP. Next.js generated the website and social preview.
 - Eight Vitest tests, TypeScript and production Chromium checks passed. Browser screenshots are in qa-output. See docs/TESTING.md for coverage and manual follow-up.
-- Publication remains pending explicit approval. See docs/PUBLICATION.md.
+- See docs/PUBLICATION.md.
+
+## Screenshot follow-up
+
+Prioritize the French wide-screen night view and the city picker, then apply consistent styling to Settings and the language menu. Use the shared controls on the site and extension. Verify with visible browser scrollbars, keyboard input and a French Hammam Sousse session.

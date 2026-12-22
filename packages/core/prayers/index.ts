@@ -17,8 +17,34 @@ export const methods = [
   "MoonsightingCommittee",
   "Turkey",
   "Singapore",
+  "Kuwait",
+  "Qatar",
+  "Tunisia",
 ] as const;
 export type Method = (typeof methods)[number];
+export type MethodChoice = Method | "auto";
+// Countries whose national convention is one of the methods above.
+// Everywhere else uses Muslim World League.
+const national: Record<string, Method> = {
+  EG: "Egyptian",
+  SA: "UmmAlQura",
+  AE: "Dubai",
+  KW: "Kuwait",
+  QA: "Qatar",
+  TN: "Tunisia",
+  TR: "Turkey",
+  PK: "Karachi",
+  IN: "Karachi",
+  BD: "Karachi",
+  US: "NorthAmerica",
+  CA: "NorthAmerica",
+  SG: "Singapore",
+};
+export function resolveMethod(choice: MethodChoice, country: string): Method {
+  return choice === "auto"
+    ? (national[country] ?? "MuslimWorldLeague")
+    : choice;
+}
 export const names = [
   "fajr",
   "sunrise",
@@ -36,7 +62,9 @@ export function schedule(
   const date = DateTime.fromISO(day, { zone: city.zone });
   function calculate(d: DateTime, lat: number) {
     const coords = new Coordinates(lat, city.lon);
-    const params = CalculationMethod[method]();
+    // Tunisia's ministry uses 18° for Fajr and Isha, the same angles as Karachi.
+    const params =
+      CalculationMethod[method === "Tunisia" ? "Karachi" : method]();
     params.madhab = hanafi ? Madhab.Hanafi : Madhab.Shafi;
     params.highLatitudeRule =
       Math.abs(lat) >= 48
@@ -96,5 +124,15 @@ export function state(times: ReturnType<typeof schedule>, now: number) {
     ]
       .map((n) => String(n).padStart(2, "0"))
       .join(":"),
+  };
+}
+/** Short time left for the toolbar, and the instant that text next changes. */
+export function badge(target: number, now: number) {
+  const minutes = Math.max(1, Math.ceil((target - now) / 60000));
+  const hours = Math.floor(minutes / 60);
+  return {
+    value: hours || minutes,
+    unit: hours ? ("hour" as const) : ("minute" as const),
+    changes: target - ((hours * 60 || minutes) - 1) * 60000,
   };
 }

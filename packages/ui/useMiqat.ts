@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { DateTime } from "luxon";
 import { defaults, read, save, type Prefs } from "../config";
-import { tunis } from "../core/location";
-import { state, schedule } from "../core/prayers";
+import { suggest, tunis } from "../core/location";
+import { resolveMethod, state, schedule } from "../core/prayers";
 import { translate } from "../i18n";
 export function useMiqat(extension: boolean) {
   const [p, set] = useState(defaults),
@@ -35,12 +35,15 @@ export function useMiqat(extension: boolean) {
     set(value);
     void save(extension, value).catch(() => {});
   }
-  const city = p.city || tunis;
+  // The guess depends on the device, so it waits for hydration.
+  const guess = useMemo(() => (ready ? suggest() : undefined), [ready]);
+  const city = p.city || guess || tunis;
+  const method = resolveMethod(p.method, city.country);
   const date = DateTime.fromMillis(now, { zone: city.zone, locale: p.lang });
   const day = date.toISODate()!;
   const times = useMemo(
-    () => schedule(city, day, p.method, p.hanafi),
-    [day, city, p.method, p.hanafi],
+    () => schedule(city, day, method, p.hanafi),
+    [day, city, method, p.hanafi],
   );
   const current = state(times, now);
   const fmt = useMemo(
@@ -64,6 +67,9 @@ export function useMiqat(extension: boolean) {
     panel,
     open,
     city,
+    guess,
+    method,
+    now,
     countries,
     date,
     times,
