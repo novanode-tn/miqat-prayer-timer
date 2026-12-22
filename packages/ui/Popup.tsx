@@ -171,47 +171,80 @@ export function Controls({ m, city = false }: { m: Model; city?: boolean }) {
     </>
   );
 }
-export function Schedule({ m }: { m: Model }) {
+type Fold = { open: boolean; toggle: () => void };
+export function Schedule({ m, fold }: { m: Model; fold?: Fold }) {
   const { date, current, t, p, times, time } = m;
   const prefix = { palm: "5-92-", sand: "5-198-", night: "5-308-" }[p.theme];
+  const title = (
+    <>
+      {t("today")}
+      <small>{date.toFormat("ccc, d LLLL")}</small>
+    </>
+  );
   return (
     <section className="schedule">
       <header>
-        {t("today")}
-        <small>{date.toFormat("ccc, d LLLL")}</small>
-      </header>
-      <div className="rows">
-        {names.map((name, i) => (
-          <div
-            key={name}
-            aria-current={current.next === i ? "true" : undefined}
-            className={
-              "row " +
-              name +
-              (times[i] <= m.now && current.next !== i ? " past" : "")
-            }
+        {fold ? (
+          <button
+            className="fold"
+            aria-expanded={fold.open}
+            onClick={fold.toggle}
           >
-            <img
-              alt=""
-              src={path(
-                prefix +
-                  ["Dawn", "Sunrise", "Noon", "Afternoon", "Sunset", "Moon"][i],
-              )}
-            />
-            {t(name)}
-            {i === 0 && current.tomorrow && <small>{t("tomorrow")}</small>}
-            <bdi>{time(i === current.next ? current.target : times[i])}</bdi>
-          </div>
-        ))}
-      </div>
+            {title}
+            <svg aria-hidden viewBox="0 0 18 18">
+              <path d="m3.5 6.5 5.5 5.5 5.5-5.5" />
+            </svg>
+          </button>
+        ) : (
+          title
+        )}
+      </header>
+      {(!fold || fold.open) && (
+        <div className="rows">
+          {names.map((name, i) => (
+            <div
+              key={name}
+              aria-current={current.next === i ? "true" : undefined}
+              className={
+                "row " +
+                name +
+                (times[i] <= m.now && current.next !== i ? " past" : "")
+              }
+            >
+              <img
+                alt=""
+                src={path(
+                  prefix +
+                    ["Dawn", "Sunrise", "Noon", "Afternoon", "Sunset", "Moon"][
+                      i
+                    ],
+                )}
+              />
+              {t(name)}
+              {i === 0 && current.tomorrow && <small>{t("tomorrow")}</small>}
+              <bdi>{time(i === current.next ? current.target : times[i])}</bdi>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
+// Kept in localStorage because the popup needs its height before it can wait
+// for chrome.storage. Otherwise Chrome opens it at one size and then resizes.
+const closedKey = "miqat-times-closed";
+export const timesClosed = () => localStorage.getItem(closedKey) !== null;
 export function Popup({ m }: { m: Model }) {
   const { t, p, current, time, guess } = m;
   const setup = m.extension && !p.city;
+  const [closed, close] = useState(() => m.extension && timesClosed());
+  function toggle() {
+    if (closed) localStorage.removeItem(closedKey);
+    else localStorage.setItem(closedKey, "1");
+    close(!closed);
+  }
   return (
-    <div className="popup">
+    <div className={"popup " + (closed && !setup ? "closed" : "")}>
       <div className={"banner " + (setup ? "setup" : "")}>
         <Sky sky={setup || !p.dynamic ? 3 : current.sky} />
         <header>
@@ -256,7 +289,10 @@ export function Popup({ m }: { m: Model }) {
           <Locate m={m} />
         </div>
       ) : (
-        <Schedule m={m} />
+        <Schedule
+          m={m}
+          fold={m.extension ? { open: !closed, toggle } : undefined}
+        />
       )}
     </div>
   );

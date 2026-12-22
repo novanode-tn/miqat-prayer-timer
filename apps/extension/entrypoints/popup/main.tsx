@@ -1,16 +1,19 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { Popup, Panel } from "../../../../packages/ui/Popup";
+import { Popup, Panel, timesClosed } from "../../../../packages/ui/Popup";
 import { useMiqat } from "../../../../packages/ui/useMiqat";
 import "../../../../packages/ui/shared.css";
 // Opened in a full tab to ask for the location. See Locate in packages/ui.
-if (location.search) document.documentElement.classList.add("in-tab");
+document.documentElement.classList.add(
+  location.search ? "in-tab" : "in-window",
+);
 function App() {
   const m = useMiqat(true);
   React.useEffect(() => {
     if (location.search === "?locate") m.open("city");
   }, []);
-  if (!m.ready) return null;
+  if (!m.ready)
+    return <div className={"popup " + (timesClosed() ? "closed" : "")} />;
   return (
     <main
       className={m.p.h12 ? "twelve" : ""}

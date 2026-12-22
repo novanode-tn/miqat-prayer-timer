@@ -214,6 +214,33 @@ async function extension({ ctx, page }) {
   assert.equal(await page.locator(".upcoming bdi").innerText(), "2:09:00");
   assert.equal(await page.locator(".row.past").count(), 4);
   await snap(page, "popup");
+  const corners = async (name) => {
+    const { data, info } = await sharp(await page.screenshot())
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const pixel = (x) =>
+      [...data.subarray(x * info.channels, x * info.channels + 3)].join();
+    const middle = pixel(info.width >> 1);
+    assert.equal(pixel(0), middle, name + ": left corner is filled");
+    assert.equal(pixel(info.width - 1), middle, name + ": right corner");
+  };
+  const height = () => page.evaluate(() => document.body.offsetHeight);
+  await corners("open");
+  assert.equal(await height(), 576);
+  await page.locator(".fold").click();
+  assert.equal(await page.locator(".row").count(), 0);
+  assert.equal(await height(), 284);
+  await page.reload();
+  await page.waitForSelector('.fold[aria-expanded="false"]');
+  assert.equal(await height(), 284, "the choice is remembered");
+  await corners("closed");
+  await snap(page, "popup-closed");
+  await page.locator(".settings").click();
+  assert.equal(await height(), 576);
+  await page.locator(".close").click();
+  await page.locator(".fold").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator(".row").count(), 6);
   await page.locator(".settings").click();
   await snap(page, "settings");
   await page.locator(".toggle").first().click();
@@ -239,6 +266,10 @@ async function extension({ ctx, page }) {
   await page.waitForSelector("html[dir=rtl][data-theme=night] .row");
   assert.equal(await page.locator(".row").count(), 6);
   await snap(page, "offline");
+  await page.locator(".fold").click();
+  await corners("Arabic, night");
+  await snap(page, "popup-closed-ar");
+  await page.locator(".fold").click();
   await page.clock.setFixedTime(new Date("2026-06-12T21:59:58Z"));
   await page.waitForSelector(".row.fajr small");
   await snap(page, "tomorrow");
