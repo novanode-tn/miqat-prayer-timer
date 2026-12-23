@@ -12,50 +12,63 @@ a {
   text-align: center;
   color: var(--white);
 }
-.wide .phase img {
+/* The hills stretch to the page. The sun and moon must not. */
+.wide .phase3 {
+  --width: max(100%, 1200px);
+  --scale: 1;
+  --sun: clamp(177px, 14.72vw, 212px);
+  --middle: 50%;
+  --drop: 0px;
+}
+.wide .phase3 img,
+.sun {
   position: absolute;
-  bottom: 0;
-  left: 50%;
+  bottom: var(--drop);
+  left: var(--middle);
   transform: translateX(-50%);
-  width: max(100%, 1200px);
-  height: 510px;
+}
+.wide .phase3 img {
+  width: var(--width);
+  height: calc(510px * var(--scale));
+}
+.sun {
+  width: var(--sun);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffbf62;
+  margin-left: calc(var(--width) * 0.2743);
+  margin-bottom: calc(240px * var(--scale) - var(--sun) / 2);
+}
+/* The first 37.5% of each 384×216 scene contains only hills. Stretch just that
+   strip to cover the left edge. --edge is how far the sun sits from the right. */
+.wide .phase:not(.phase3) {
+  --scene: min(1080px, 120vw - 122px);
+  --edge: min(19%, 34% - 153px);
+  --offset: min(0px, var(--edge) - var(--scene) * 0.2917);
+  --drop: -16px;
+}
+.wide .phase:not(.phase3) > img {
+  position: absolute;
+  width: var(--scene);
+  height: auto;
+  bottom: var(--drop);
+  right: var(--offset);
+  clip-path: inset(0 0 0 37.5%);
+  mask-image:
+    linear-gradient(to right, transparent 60.8%, black 61.4%),
+    linear-gradient(to bottom, transparent 64%, black 66%);
 }
 .hill-extension {
-  display: none;
+  position: absolute;
+  left: 0;
+  right: calc(var(--scene) * 0.625 + var(--offset) - 1px);
+  bottom: var(--drop);
+  height: calc(var(--scene) * 0.5625);
+  overflow: hidden;
 }
-@media (min-width: 761px) {
-  /* The first 37.5% of each 384×216 scene contains only hills.
-     Stretch just that strip to cover the left edge on wide displays. */
-  .wide .phase:not(.phase3) {
-    --offset: min(0px, calc(19% - 315px));
-  }
-  .wide .phase:not(.phase3) > img {
-    width: 1080px;
-    height: auto;
-    bottom: -16px;
-    left: auto;
-    right: var(--offset);
-    transform: none;
-    clip-path: inset(0 0 0 37.5%);
-    mask-image:
-      linear-gradient(to right, transparent 60.8%, black 61.4%),
-      linear-gradient(to bottom, transparent 64%, black 66%);
-  }
-  .hill-extension {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: calc(675px + var(--offset) - 1px);
-    bottom: -16px;
-    height: 607.5px;
-    overflow: hidden;
-  }
-  .wide .hill-extension img {
-    width: calc(100% / 0.375);
-    height: 100%;
-    left: 0;
-    transform: none;
-  }
+.hill-extension img {
+  width: calc(100% / 0.375);
+  height: 100%;
 }
 .wide .phase:not(.phase3):after {
   content: "";
@@ -402,24 +415,21 @@ body:has(dialog[open]) {
   .hero .cta {
     display: none;
   }
-  .wide .phase img {
-    width: 633.6px;
-    height: 224.4px;
-    bottom: 18px;
-    left: 48%;
+  .wide .phase3 {
+    --width: max(104%, 633.6px);
+    --scale: 0.44;
+    --sun: 93px;
+    --middle: 48%;
+    --drop: 18px;
   }
-  .wide .phase:not(.phase3) > img {
-    mask-image:
-      linear-gradient(to right, transparent 60.8%, black 61.4%),
-      linear-gradient(to bottom, transparent 64%, black 66%);
-    width: max(126%, 525px);
-    left: 61%;
-    bottom: 0;
-    max-height: 310px;
+  .wide .phase:not(.phase3) {
+    --scene: 440px;
+    --edge: 19%;
+    --drop: 0px;
   }
-  .wide .phase.phase2 img,
-  .wide .phase.phase5 img {
-    bottom: -36px;
+  .wide .phase.phase2,
+  .wide .phase.phase5 {
+    --drop: -36px;
   }
   .location {
     margin-top: 11px;

@@ -129,6 +129,17 @@ for (const app of ["web", "extension"]) {
   for (const n of [16, 32, 48, 128])
     await (await icon(n)).toFile(dir + n + ".png");
 }
+// The website stretches these hills to its width, so it draws the round sun
+// itself. See .sun in web.css.
+for (const name of ["7-184", "7-380"]) {
+  const art = readFileSync(
+    `packages/assets/${name}-AfternoonPanorama.svg`,
+    "utf8",
+  );
+  const hills = art.replace(/<path [^>]*fill="#FFBF62"\/>\n/, "");
+  if (hills === art) throw new Error("No sun found in " + name);
+  writeFileSync(`apps/web/public/assets/${name}-AfternoonHills.svg`, hills);
+}
 // Response headers for the website on Cloudflare Workers.
 writeFileSync(
   "apps/web/public/_headers",

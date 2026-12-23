@@ -64,6 +64,28 @@ async function website({ ctx, page }) {
     ),
   );
   await snap(page, "desktop", 610);
+  for (const width of [390, 690, 768, 1024, 1201, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 844 });
+    const sky = await page.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const digits = document.createRange();
+      digits.selectNodeContents(document.querySelector(".clock"));
+      const sun = box(document.querySelector(".hero .sun"));
+      return {
+        sun: sun.width / sun.height,
+        gap: sun.left - box(digits).right,
+        scenes: Array.from(
+          document.querySelectorAll(".hero .phase:not(.phase3) > img"),
+          (e) => box(e).width / box(e).height,
+        ),
+      };
+    });
+    assert.ok(Math.abs(sky.sun - 1) < 0.01, "round sun at " + width);
+    assert.equal(sky.scenes.length, 5);
+    for (const ratio of sky.scenes)
+      assert.ok(Math.abs(ratio - 16 / 9) < 0.01, "sky in proportion " + width);
+    if (width > 760) assert.ok(sky.gap > 8, "sun clear of timer at " + width);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await snap(page, "mobile", 195);
   for (const hour of [3, 6, 12, 19, 22]) {

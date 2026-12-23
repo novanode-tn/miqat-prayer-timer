@@ -23,13 +23,16 @@ export function Sky({ sky, wide = false }: { sky: number; wide?: boolean }) {
           style={{ backgroundColor, opacity: i === sky ? 1 : 0 }}
         >
           {wide && i === 3 ? (
-            <picture>
-              <source
-                media="(max-width:760px)"
-                srcSet={path("7-380-AfternoonPanorama")}
-              />
-              <img alt="" src={path("7-184-AfternoonPanorama")} />
-            </picture>
+            <>
+              <div className="sun" />
+              <picture>
+                <source
+                  media="(max-width:760px)"
+                  srcSet={path("7-380-AfternoonHills")}
+                />
+                <img alt="" src={path("7-184-AfternoonHills")} />
+              </picture>
+            </>
           ) : (
             <>
               {wide && (
