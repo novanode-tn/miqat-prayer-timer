@@ -13,7 +13,7 @@ The script runs the website and the real MV3 build side by side in temporary pro
 
 scripts/qa-alerts.mjs checks notifications: sent at prayer time, silent when off and skipped when more than ten minutes late. It uses a temporary copy of the build with the notification permission already granted, because automation cannot accept that prompt.
 
-Compare screenshots against Figma 7:184, 7:380, 5:92, 5:421 and 5:140. Content height varies with translations. Real dates and times, seconds in the countdown, desktop preferences, privacy disclosure, the unavailable store label and additional calculation controls differ from the illustrative frames.
+Compare screenshots against Figma 7:184, 7:380, 5:92, 5:421 and 5:140. Content height varies with translations. Real dates and times, seconds in the countdown, desktop preferences, privacy disclosure and additional calculation controls differ from the illustrative frames.
 
 ## Manual release checks
 

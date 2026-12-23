@@ -57,6 +57,12 @@ async function website({ ctx, page }) {
   await page.goto(process.env.QA_URL || "http://localhost:3000");
   await page.waitForSelector(".daily .row");
   assert.match(await page.locator(".location").innerText(), /Tunis/);
+  assert.deepEqual(
+    await page.locator("a.cta").evaluateAll((all) => all.map((a) => a.href)),
+    Array(2).fill(
+      "https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj",
+    ),
+  );
   await snap(page, "desktop", 610);
   await page.setViewportSize({ width: 390, height: 844 });
   await snap(page, "mobile", 195);

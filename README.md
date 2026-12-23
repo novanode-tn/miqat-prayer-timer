@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://miqat.novanode.tn"><b>Open Miqat</b></a> &nbsp;·&nbsp;
-  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj"><b>Add to Chrome</b></a> &nbsp;·&nbsp;
+  <a href="https://miqat.novanode.tn"><b>Open the website</b></a> &nbsp;·&nbsp;
   <a href="#develop"><b>Develop</b></a> &nbsp;·&nbsp;
   <a href="PRIVACY.md"><b>Privacy</b></a> &nbsp;·&nbsp;
   <a href="#license"><b>License</b></a>
@@ -33,12 +33,13 @@
 
 ## Install
 
-The Chrome Web Store listing is on its way. Until then, build the extension and load it yourself:
+[**Add Miqat to Chrome**](https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj) from the Chrome Web Store, then open the Extensions menu and pin it to keep the countdown in view.
+
+To run your own build instead:
 
 1. Follow [Develop](#develop) and run `pnpm build`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select `apps/extension/.output/chrome-mv3`.
-4. Open the Extensions menu and pin Miqat.
 
 ## Develop
 
@@ -61,7 +62,7 @@ pnpm --filter extension dev         # extension with live reload
 
 The website is a static export on Cloudflare Workers. Run `pnpm --filter web build`, then `pnpm --filter web run deploy` to publish it. The address is set in `apps/web/wrangler.jsonc`.
 
-To change the address in social previews or add the store link, copy `.env.example` to `apps/web/.env.local` and rebuild.
+To change the address in social previews, copy `.env.example` to `apps/web/.env.local` and rebuild.
 
 ### Where things live
 

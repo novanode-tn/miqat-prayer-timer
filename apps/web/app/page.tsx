@@ -13,16 +13,13 @@ import {
   Panel,
   Privacy,
 } from "../../../packages/ui/Popup";
-const url = process.env.NEXT_PUBLIC_CHROME_STORE_URL;
+const store =
+  "https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj";
 function Install({ m }: { m: Model }) {
-  return url?.startsWith("https://chromewebstore.google.com/detail/") ? (
-    <a className="cta" href={url}>
+  return (
+    <a className="cta" href={store}>
       {m.t("add")} ↗
     </a>
-  ) : (
-    <span className="cta" aria-disabled="true">
-      {m.t("add")} · {m.t("soon")}
-    </span>
   );
 }
 function Preview({ m }: { m: Model }) {

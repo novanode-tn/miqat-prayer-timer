@@ -19,10 +19,11 @@
 - [x] Lead with the countdown, group prayer settings first and add the toolbar countdown and optional notifications.
 - [x] Put icons on the brand green so they show on light toolbars. Fix Arabic time alignment.
 - [x] MIT license, notices, README, privacy policy and store listing.
-- [x] Submit to the Chrome Web Store on 23 December 2026. Waiting for review.
+- [x] Published on the Chrome Web Store.
 
 ### Release 1.0.1
 
 - [x] Fill the popup's top corners, where the page color showed through.
 - [x] Let the Today line fold the prayer times away, and remember the choice.
-- [ ] Upload once 1.0.0 is approved.
+- [x] Link the website and README to the store listing.
+- [ ] Uploaded to the Chrome Web Store. Waiting for review.

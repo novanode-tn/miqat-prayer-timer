@@ -124,7 +124,6 @@ const strings = {
   themes: ["Themes", "Thèmes", "المظاهر"],
   faq: ["FAQ", "FAQ", "الأسئلة"],
   add: ["Add to Chrome", "Ajouter à Chrome", "إضافة إلى Chrome"],
-  soon: ["Coming soon", "Bientôt disponible", "قريبًا"],
   chrome: ["Miqat for Chrome", "Miqat pour Chrome", "ميقات لمتصفح Chrome"],
   tag: [
     "Your prayers, always in sight.",
