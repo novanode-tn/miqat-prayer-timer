@@ -59,6 +59,8 @@ a {
     linear-gradient(to bottom, transparent 64%, black 66%);
 }
 .hill-extension {
+  /* In Arabic, the image would overflow to the left and show its sun. */
+  direction: ltr;
   position: absolute;
   left: 0;
   right: calc(var(--scene) * 0.625 + var(--offset) - 1px);

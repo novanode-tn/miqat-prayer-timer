@@ -66,9 +66,13 @@ async function website({ ctx, page }) {
   // 12 June 2026 is a Friday.
   assert.match(await page.locator(".daily .dhuhr").innerText(), /Jumu’ah/);
   await snap(page, "desktop", 610);
-  for (const width of [390, 690, 768, 1024, 1201, 1440, 1920]) {
+  const sizes = [390, 690, 768, 1024, 1201, 1440, 1920, 2560];
+  for (const [dir, width] of ["rtl", "ltr"].flatMap((d) =>
+    sizes.map((w) => [d, w]),
+  )) {
     await page.setViewportSize({ width, height: 844 });
-    const sky = await page.evaluate(() => {
+    const sky = await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
       const box = (e) => e.getBoundingClientRect();
       const digits = document.createRange();
       digits.selectNodeContents(document.querySelector(".clock"));
@@ -80,8 +84,13 @@ async function website({ ctx, page }) {
           document.querySelectorAll(".hero .phase:not(.phase3) > img"),
           (e) => box(e).width / box(e).height,
         ),
+        hills: Array.from(
+          document.querySelectorAll(".hero .hill-extension"),
+          (e) => box(e.firstChild).left - box(e).left,
+        ),
       };
-    });
+    }, dir);
+    assert.deepEqual(sky.hills, Array(5).fill(0), dir + " hills at " + width);
     assert.ok(Math.abs(sky.sun - 1) < 0.01, "round sun at " + width);
     assert.equal(sky.scenes.length, 5);
     for (const ratio of sky.scenes)
