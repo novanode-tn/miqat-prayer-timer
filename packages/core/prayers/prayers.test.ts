@@ -1,6 +1,13 @@
 import { test, expect } from "vitest";
 import { DateTime } from "luxon";
-import { badge, resolveMethod, schedule, state } from "./index";
+import {
+  badge,
+  label,
+  reminder,
+  resolveMethod,
+  schedule,
+  state,
+} from "./index";
 import { tunis, search, nearest, suggest } from "../location";
 import { readFileSync } from "node:fs";
 const day = "2026-06-12";
@@ -96,6 +103,23 @@ test("suggests a city from the time zone", () => {
   expect(suggest("Asia/Calcutta")?.country).toBe("IN");
   expect(suggest("Asia/Kolkata")?.country).toBe("IN");
   expect(suggest("Etc/UTC")).toBeUndefined();
+});
+test("Dhuhr is Jumu'ah on Fridays in the city's own time zone", () => {
+  const at = (iso: string) => Date.parse(iso);
+  const friday = at("2026-06-12T11:20:00Z");
+  expect(label(2, friday, tunis.zone)).toBe("jumuah");
+  expect(label(3, friday, tunis.zone)).toBe("asr");
+  expect(label(2, friday + 864e5, tunis.zone)).toBe("dhuhr");
+  // Noon on Friday in Auckland is still Thursday in Tunis.
+  const auckland = at("2026-06-12T00:20:00Z") - 36e5;
+  expect(label(2, auckland, "Pacific/Auckland")).toBe("jumuah");
+  expect(label(2, auckland, "America/New_York")).toBe("dhuhr");
+});
+test("the Jumu'ah reminder comes before Friday's Dhuhr only", () => {
+  expect(reminder(t, tunis.zone, 30)).toBe(t[2] - 30 * 60000);
+  expect(reminder(t, tunis.zone, 0)).toBeUndefined();
+  const saturday = schedule(tunis, "2026-06-13", "MuslimWorldLeague", false);
+  expect(reminder(saturday, tunis.zone, 30)).toBeUndefined();
 });
 test("badge counts down and wakes when its text changes", () => {
   const at = 1e12,

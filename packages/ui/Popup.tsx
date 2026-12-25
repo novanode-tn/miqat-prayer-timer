@@ -223,7 +223,7 @@ export function Schedule({ m, fold }: { m: Model; fold?: Fold }) {
                     ],
                 )}
               />
-              {t(name)}
+              {m.name(i, times[i])}
               {i === 0 && current.tomorrow && <small>{t("tomorrow")}</small>}
               <bdi>{time(i === current.next ? current.target : times[i])}</bdi>
             </div>
@@ -247,7 +247,13 @@ export function Popup({ m }: { m: Model }) {
     close(!closed);
   }
   return (
-    <div className={"popup " + (closed && !setup ? "closed" : "")}>
+    <div
+      className={
+        "popup" +
+        (closed && !setup ? " closed" : "") +
+        (m.update ? " updating" : "")
+      }
+    >
       <div className={"banner " + (setup ? "setup" : "")}>
         <Sky sky={setup || !p.dynamic ? 3 : current.sky} />
         <header>
@@ -256,7 +262,9 @@ export function Popup({ m }: { m: Model }) {
         </header>
         {!setup && (
           <div className="upcoming">
-            <div>{t("until", { name: t(names[current.next]) })}</div>
+            <div>
+              {t("until", { name: m.name(current.next, current.target) })}
+            </div>
             <bdi
               role="timer"
               className={current.seconds >= 36000 ? "long" : undefined}
@@ -296,6 +304,47 @@ export function Popup({ m }: { m: Model }) {
           m={m}
           fold={m.extension ? { open: !closed, toggle } : undefined}
         />
+      )}
+      {m.update && (
+        <div className="update" role="status">
+          {t("updateReady", { version: m.update })}
+          <UpdateNow m={m} />
+        </div>
+      )}
+    </div>
+  );
+}
+// Restarts the extension on the version Chrome already downloaded.
+function UpdateNow({ m }: { m: Model }) {
+  return (
+    <button className="update-now" onClick={() => chrome.runtime.reload()}>
+      {m.t("updateNow")}
+    </button>
+  );
+}
+function Updates({ m }: { m: Model }) {
+  const [status, set] = useState("");
+  async function check() {
+    set("…");
+    const { status } = await chrome.runtime
+      .requestUpdateCheck()
+      .catch(() => ({ status: "throttled" }));
+    set(status);
+  }
+  return (
+    <div className="option">
+      <span role="status">
+        {m.update
+          ? m.t("updateReady", { version: m.update })
+          : m.t("brand") + " " + chrome.runtime.getManifest().version}
+        {!m.update && status.length > 1 && <small>{m.t(status)}</small>}
+      </span>
+      {m.update ? (
+        <UpdateNow m={m} />
+      ) : (
+        <button className="check" disabled={status === "…"} onClick={check}>
+          {status === "…" ? status : m.t("updateCheck")}
+        </button>
       )}
     </div>
   );
@@ -477,7 +526,7 @@ function Toggle({
     </button>
   );
 }
-function Segmented<T extends string | boolean>({
+function Segmented<T extends string | boolean | number>({
   label,
   hideLabel,
   value,
@@ -511,8 +560,11 @@ function Segmented<T extends string | boolean>({
 export function Panel({ m }: { m: Model }) {
   const { p, t, change } = m,
     settings = m.panel === "settings";
-  async function notify(on: boolean) {
-    // The background worker also records a grant, in case the popup closes.
+  async function remind(patch: Partial<typeof p>) {
+    const on = Object.values(patch).some(Boolean);
+    // The permission prompt can close the popup, so the background worker
+    // also applies this choice once permission is given.
+    if (on) void chrome.storage.session.set({ asked: patch });
     if (
       on &&
       !(await chrome.permissions
@@ -520,7 +572,7 @@ export function Panel({ m }: { m: Model }) {
         .catch(() => false))
     )
       return;
-    change({ notify: on });
+    change(patch);
   }
   return (
     <div className={"panel " + (settings ? "prefs" : "")}>
@@ -585,7 +637,21 @@ export function Panel({ m }: { m: Model }) {
                   on={p.badge}
                   onChange={(badge) => change({ badge })}
                 />
-                <Toggle label={t("notify")} on={p.notify} onChange={notify} />
+                <Toggle
+                  label={t("notify")}
+                  on={p.notify}
+                  onChange={(notify) => remind({ notify })}
+                />
+                <Segmented
+                  label={t("beforeJumuah")}
+                  value={p.jumuah}
+                  options={[
+                    [0, t("off")],
+                    [30, t("minutes", { n: 30 })],
+                    [60, t("minutes", { n: 60 })],
+                  ]}
+                  onChange={(jumuah) => remind({ jumuah })}
+                />
               </>
             )}
             <h3>{t("appearance")}</h3>
@@ -603,6 +669,12 @@ export function Panel({ m }: { m: Model }) {
               options={Object.entries(languages) as [Lang, string][]}
               onChange={(lang) => change({ lang })}
             />
+            {m.extension && (
+              <>
+                <h3>{t("updates")}</h3>
+                <Updates m={m} />
+              </>
+            )}
             <h3>{t("privacy")}</h3>
             <Privacy m={m} />
           </div>

@@ -12,6 +12,8 @@ export type Prefs = {
   h12: boolean;
   badge: boolean;
   notify: boolean;
+  /** Minutes before Jumu'ah to send a reminder, or 0 for none. */
+  jumuah: number;
 };
 export const defaults: Prefs = {
   lang: "en",
@@ -22,6 +24,7 @@ export const defaults: Prefs = {
   h12: false,
   badge: true,
   notify: false,
+  jumuah: 0,
 };
 export async function read(extension: boolean): Promise<Prefs> {
   const lang = navigator.language.split("-")[0];

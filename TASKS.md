@@ -26,4 +26,11 @@
 - [x] Fill the popup's top corners, where the page color showed through.
 - [x] Let the Today line fold the prayer times away, and remember the choice.
 - [x] Link the website and README to the store listing.
-- [ ] Uploaded to the Chrome Web Store. Waiting for review.
+- [x] Published on the Chrome Web Store.
+
+### Release 1.0.2
+
+- [x] Show Jumu’ah instead of Dhuhr on Fridays, with an optional reminder 30 or 60 minutes before.
+- [x] Install new versions while Miqat is closed, and offer them in the popup while it is open.
+- [x] Show the version and a **Check for updates** button in Settings.
+- [ ] Upload to the Chrome Web Store.

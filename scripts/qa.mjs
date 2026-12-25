@@ -63,6 +63,8 @@ async function website({ ctx, page }) {
       "https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj",
     ),
   );
+  // 12 June 2026 is a Friday.
+  assert.match(await page.locator(".daily .dhuhr").innerText(), /Jumu’ah/);
   await snap(page, "desktop", 610);
   for (const width of [390, 690, 768, 1024, 1201, 1440, 1920]) {
     await page.setViewportSize({ width, height: 844 });
@@ -241,6 +243,20 @@ async function extension({ ctx, page }) {
   assert.equal((await worker.evaluate(() => chrome.alarms.getAll())).length, 1);
   assert.equal(await page.locator(".upcoming bdi").innerText(), "2:09:00");
   assert.equal(await page.locator(".row.past").count(), 4);
+  assert.match(await page.locator(".row.dhuhr").innerText(), /Jumu’ah/);
+  await page.clock.setFixedTime(new Date("2026-06-12T11:00:00Z"));
+  await page.waitForFunction(() =>
+    /^Jumu’ah in/.test(document.querySelector(".upcoming").innerText),
+  );
+  await snap(page, "popup-friday");
+  await page.clock.setFixedTime(new Date("2026-06-13T11:00:00Z"));
+  await page.waitForFunction(() =>
+    /^Dhuhr in/.test(document.querySelector(".upcoming").innerText),
+  );
+  await page.clock.setFixedTime(new Date("2026-06-12T16:30:00Z"));
+  await page.waitForFunction(() =>
+    /^Maghrib in/.test(document.querySelector(".upcoming").innerText),
+  );
   await snap(page, "popup");
   const corners = async (name) => {
     const { data, info } = await sharp(await page.screenshot())
@@ -253,6 +269,29 @@ async function extension({ ctx, page }) {
     assert.equal(pixel(info.width - 1), middle, name + ": right corner");
   };
   const height = () => page.evaluate(() => document.body.offsetHeight);
+  // Chrome sends this event when it has downloaded a new version.
+  await worker.evaluate(() =>
+    chrome.runtime.onUpdateAvailable.dispatch({ version: "9.9.9" }),
+  );
+  await page.waitForSelector(".update");
+  assert.match(await page.locator(".update").innerText(), /9\.9\.9 is ready/);
+  assert.equal(await height(), 600, "Chrome’s limit for a popup");
+  await page.setViewportSize({ width: 384, height: 600 });
+  await snap(page, "popup-update");
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.querySelector(".row.isha").getBoundingClientRect().bottom <=
+        document.querySelector(".update").getBoundingClientRect().top,
+    ),
+    "the update bar covers no prayer",
+  );
+  await page.locator(".fold").click();
+  await snap(page, "popup-update-closed");
+  await page.locator(".fold").click();
+  await worker.evaluate(() => chrome.storage.session.remove("update"));
+  await page.locator(".update").waitFor({ state: "detached" });
+  await page.setViewportSize({ width: 384, height: 576 });
   await corners("open");
   assert.equal(await height(), 576);
   await page.locator(".fold").click();
@@ -275,6 +314,42 @@ async function extension({ ctx, page }) {
   await badgeIs(/^$/);
   await page.locator(".toggle").first().click();
   await badgeIs(/^\d+[hm]$/);
+  // Automation cannot accept the permission prompt, so stand in for it.
+  const jumuah = () =>
+    page.evaluate(
+      async () => (await chrome.storage.local.get("miqat")).miqat.jumuah,
+    );
+  const before = page.getByRole("group", { name: "Before Jumu’ah" });
+  await page.evaluate(() => (chrome.permissions.request = async () => false));
+  await before.getByText("30 min").click();
+  await page.waitForTimeout(100);
+  assert.ok(!(await jumuah()), "refused");
+  await page.evaluate(() => (chrome.permissions.request = async () => true));
+  await before.getByText("60 min").click();
+  await before.locator("[aria-pressed=true]").getByText("60 min").waitFor();
+  assert.equal(await jumuah(), 60);
+  assert.equal(
+    await page
+      .getByRole("switch", { name: "Notify me" })
+      .getAttribute("aria-checked"),
+    "false",
+    "the reminder does not turn on every prayer",
+  );
+  await before.scrollIntoViewIfNeeded();
+  await snap(page, "settings-jumuah");
+  for (const [status, text] of [
+    ["no_update", "latest version"],
+    ["throttled", "Try again later"],
+    ["update_available", "Downloading"],
+  ]) {
+    await page.evaluate((status) => {
+      chrome.runtime.requestUpdateCheck = async () => ({ status });
+    }, status);
+    await page.locator(".check").click();
+    await page.getByText(text).waitFor();
+  }
+  await page.locator(".check").scrollIntoViewIfNeeded();
+  await snap(page, "settings-update");
   await page.locator(".segmented button").nth(3).click();
   await page.locator(".segmented [lang=ar]").click();
   await badgeIs(/^\d+[سد]$/);

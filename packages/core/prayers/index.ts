@@ -126,6 +126,18 @@ export function state(times: ReturnType<typeof schedule>, now: number) {
       .join(":"),
   };
 }
+/** The name to show for a prayer. On Fridays, Dhuhr is Jumu'ah. */
+export function label(index: number, at: number, zone: string) {
+  return index === 2 && DateTime.fromMillis(at, { zone }).weekday === 5
+    ? "jumuah"
+    : names[index];
+}
+/** When to remind about today's Jumu'ah, if it is Friday and that is on. */
+export function reminder(times: number[], zone: string, minutes: number) {
+  return minutes && label(2, times[2], zone) === "jumuah"
+    ? times[2] - minutes * 60000
+    : undefined;
+}
 /** Short time left for the toolbar, and the instant that text next changes. */
 export function badge(target: number, now: number) {
   const minutes = Math.max(1, Math.ceil((target - now) / 60000));

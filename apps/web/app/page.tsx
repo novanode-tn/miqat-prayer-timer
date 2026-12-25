@@ -2,7 +2,6 @@
 import { useEffect, useRef } from "react";
 import { useMiqat, type Model } from "../../../packages/ui/useMiqat";
 import { cityName } from "../../../packages/core/location";
-import { names } from "../../../packages/core/prayers";
 import {
   Popup,
   Schedule,
@@ -81,7 +80,9 @@ export default function Page() {
           <img src="/assets/7-184-CityMenu.svg" alt="" />
         </button>
         <h1>
-          {m.ready ? t("until", { name: t(names[current.next]) }) : t("setup")}
+          {m.ready
+            ? t("until", { name: m.name(current.next, current.target) })
+            : t("setup")}
         </h1>
         <bdi className="clock" role="timer">
           {m.ready ? current.clock : "--:--:--"}

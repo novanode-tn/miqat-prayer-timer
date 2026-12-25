@@ -6,6 +6,7 @@ const strings = {
   fajr: ["Fajr", "Fajr", "الفجر"],
   sunrise: ["Sunrise", "Lever du soleil", "الشروق"],
   dhuhr: ["Dhuhr", "Dhuhr", "الظهر"],
+  jumuah: ["Jumu’ah", "Joumou’a", "صلاة الجمعة"],
   asr: ["Asr", "Asr", "العصر"],
   maghrib: ["Maghrib", "Maghrib", "المغرب"],
   isha: ["Isha", "Icha", "العشاء"],
@@ -44,6 +45,14 @@ const strings = {
     "Notify me at prayer times",
     "M’avertir à l’heure de la prière",
     "تنبيهي عند وقت الصلاة",
+  ],
+  beforeJumuah: ["Before Jumu’ah", "Avant Joumou’a", "قبل صلاة الجمعة"],
+  off: ["Off", "Non", "إيقاف"],
+  minutes: ["{{n}} min", "{{n}} min", "{{n}} د"],
+  ready: [
+    "Time to get ready for Jumu’ah",
+    "Il est temps de se préparer pour Joumou’a",
+    "حان وقت الاستعداد لصلاة الجمعة",
   ],
   now: [
     "It’s prayer time in {{city}}",
@@ -183,6 +192,33 @@ const strings = {
     "Your city and preferences stay on this device. Coordinates are used locally to find the nearest listed city. No account or tracking.",
     "Votre ville et vos réglages restent sur cet appareil. Vos coordonnées servent localement à trouver la ville répertoriée la plus proche. Sans compte ni suivi.",
     "تُحفظ المدينة والإعدادات على جهازك. تُستخدم الإحداثيات محليًا لتحديد أقرب مدينة مدرجة. بلا حساب أو تتبع.",
+  ],
+  updates: ["Updates", "Mises à jour", "التحديثات"],
+  updateCheck: [
+    "Check for updates",
+    "Rechercher une mise à jour",
+    "البحث عن تحديث",
+  ],
+  updateReady: [
+    "Miqat {{version}} is ready",
+    "Miqat {{version}} est prêt",
+    "ميقات {{version}} جاهز",
+  ],
+  updateNow: ["Update now", "Mettre à jour", "تحديث الآن"],
+  update_available: [
+    "Downloading the new version…",
+    "Téléchargement de la nouvelle version…",
+    "جارٍ تنزيل الإصدار الجديد…",
+  ],
+  no_update: [
+    "You have the latest version.",
+    "Vous avez la dernière version.",
+    "لديك أحدث إصدار.",
+  ],
+  throttled: [
+    "Couldn’t check. Try again later.",
+    "Vérification impossible. Réessayez plus tard.",
+    "تعذر البحث. حاول لاحقًا.",
   ],
   top: ["Back to top", "Retour en haut", "العودة للأعلى"],
 };

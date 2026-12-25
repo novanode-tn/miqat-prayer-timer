@@ -24,7 +24,8 @@
 - **Keeps the next prayer in sight.** The time left shows on the Chrome icon. Click it for the countdown and today’s schedule.
 - **Starts in one tap.** Miqat suggests a city from your time zone. You can also search 70,000 cities or use your location.
 - **Fits your practice.** It picks a calculation method for your country. You can choose from 12 methods and switch to Hanafi Asr.
-- **Reminds you, if you ask.** Prayer-time notifications are off until you turn them on.
+- **Knows Fridays.** Jumu’ah takes Dhuhr’s place, with an optional reminder 30 or 60 minutes before.
+- **Reminds you, if you ask.** Notifications are off until you turn them on.
 - **Speaks three languages.** English, French and Arabic, with a full right-to-left layout.
 - **Stays private.** No account, no tracking and no server. Times are calculated on your device and work offline.
 
@@ -87,6 +88,17 @@ Miqat uses [Adhan](https://github.com/batoulapps/adhan-js) for the astronomy and
 **Automatic** uses the national convention for Bangladesh, Canada, Egypt, India, Kuwait, Pakistan, Qatar, Saudi Arabia, Singapore, Tunisia, Türkiye, the UAE and the US. Everywhere else uses Muslim World League.
 
 At latitudes of 48° or more, night prayers use one seventh of the night. Where the sun gives no complete schedule, Miqat estimates one from 48.5° at the same longitude.
+
+On Fridays, Jumu’ah uses the calculated start of Dhuhr. Many mosques pray later.
+
+</details>
+
+<details>
+<summary><b>How updates arrive</b></summary>
+
+<br>
+
+Chrome looks for new versions in the store every few hours. Miqat installs one by itself while it is closed. If it is open, the popup shows an **Update now** button. **Settings → Updates** checks straight away.
 
 </details>
 

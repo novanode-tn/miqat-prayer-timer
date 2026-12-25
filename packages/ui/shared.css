@@ -220,6 +220,42 @@ header,
 .popup.closed {
   height: 284px;
 }
+/* Chrome allows 600px, so the six rows and this bar just fit. */
+.popup.updating {
+  height: 600px;
+}
+.popup.updating.closed {
+  height: 332px;
+}
+.update {
+  position: absolute;
+  inset: auto 0 0;
+  height: 48px;
+  padding: 0 14px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+[dir="rtl"] .update {
+  padding: 0 24px 0 14px;
+}
+.update-now,
+.check {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--wash);
+}
+.update-now {
+  background: var(--ink);
+  color: var(--paper);
+}
 .in-tab,
 .in-tab body {
   background: var(--soft);
@@ -556,6 +592,12 @@ input {
   margin: 12px 0;
   font-size: 15px;
   font-weight: 600;
+}
+.option small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
 }
 .segmented {
   display: flex;

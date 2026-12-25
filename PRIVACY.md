@@ -1,6 +1,6 @@
 # Miqat privacy policy
 
-Last updated: 22 December 2026
+Last updated: 25 December 2026
 
 Miqat is a prayer timer for Chrome and the web. It has no account, no analytics, no ads and no server that receives your data.
 
@@ -16,7 +16,11 @@ If you choose **Use my location**, your browser asks for your permission. Miqat 
 
 ## Notifications
 
-Prayer-time notifications are off by default. If you turn them on, your device creates them. No push service is involved.
+Prayer-time notifications and the Jumu’ah reminder are off by default. If you turn them on, your device creates them. No push service is involved.
+
+## Updates
+
+Chrome checks the Chrome Web Store for new versions of the extension. **Check for updates** in Settings asks Chrome to do this straight away. Miqat adds no information about you to that check.
 
 ## Sharing
 
