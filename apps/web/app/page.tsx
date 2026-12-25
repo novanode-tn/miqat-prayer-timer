@@ -12,6 +12,7 @@ import {
   Panel,
   Privacy,
 } from "../../../packages/ui/Popup";
+import { Cookies, useCookies } from "./Cookies";
 const store =
   "https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj";
 function Install({ m }: { m: Model }) {
@@ -48,6 +49,7 @@ function Preview({ m }: { m: Model }) {
 export default function Page() {
   const m = useMiqat(false),
     { t, p, current, city, panel, open } = m;
+  const cookies = useCookies();
   const modal = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (panel) modal.current?.showModal();
@@ -131,9 +133,13 @@ export default function Page() {
       <footer>
         <header className="wrap">
           <Logo m={m} />
-          <a href="#timer">{t("top")} ↑</a>
+          <div>
+            <button onClick={cookies.ask}>{t("cookies")}</button>
+            <a href="#timer">{t("top")} ↑</a>
+          </div>
         </header>
       </footer>
+      {m.ready && cookies.asking && <Cookies m={m} answer={cookies.answer} />}
       <dialog
         ref={modal}
         aria-label={t(panel === "settings" ? "settings" : "choose")}

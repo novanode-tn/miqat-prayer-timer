@@ -490,7 +490,7 @@ function Search({ m }: { m: Model }) {
 export function Privacy({ m }: { m: Model }) {
   return (
     <div className="privacy">
-      <p>{m.t("notice")}</p>
+      <p>{m.t(m.extension ? "notice" : "siteNotice")}</p>
       <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
         GeoNames
       </a>{" "}

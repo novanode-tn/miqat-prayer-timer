@@ -367,6 +367,55 @@ summary {
 footer header {
   height: 100px;
 }
+footer header div {
+  display: flex;
+  gap: clamp(16px, 3vw, 32px);
+}
+/* Sticky rather than fixed, so it never covers the end of the page. */
+.cookies {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  width: min(860px, 100% - 32px);
+  margin: 16px auto;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  box-shadow: 0 10px 36px #071e1b38;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cookies a {
+  text-decoration: underline;
+}
+.cookies div {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.cookies button {
+  flex: 1;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 760px) {
+  .cookies {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+    font-size: 14px;
+  }
+}
 dialog {
   border: none;
   padding: 0;

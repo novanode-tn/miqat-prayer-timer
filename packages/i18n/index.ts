@@ -220,6 +220,25 @@ const strings = {
     "Vérification impossible. Réessayez plus tard.",
     "تعذر البحث. حاول لاحقًا.",
   ],
+  siteNotice: [
+    "Your city and preferences stay on this device. Coordinates are used locally to find the nearest listed city. No account. If you agree, this website uses Google Analytics cookies to count visits. The extension never does.",
+    "Votre ville et vos réglages restent sur cet appareil. Vos coordonnées servent localement à trouver la ville répertoriée la plus proche. Sans compte. Avec votre accord, ce site utilise les cookies de Google Analytics pour compter les visites. L’extension n’en utilise jamais.",
+    "تُحفظ المدينة والإعدادات على جهازك. تُستخدم الإحداثيات محليًا لتحديد أقرب مدينة مدرجة. بلا حساب. بموافقتك، يستخدم هذا الموقع ملفات تعريف الارتباط من Google Analytics لإحصاء الزيارات. ولا تستخدمها الإضافة أبدًا.",
+  ],
+  cookies: ["Cookies", "Cookies", "ملفات الارتباط"],
+  cookiesAsk: [
+    "Can we count your visit?",
+    "Pouvons-nous compter votre visite ?",
+    "هل تسمح لنا بإحصاء زيارتك؟",
+  ],
+  cookiesWhy: [
+    "Google Analytics uses cookies to show how many people use this site. Your city and settings are never sent.",
+    "Google Analytics utilise des cookies pour indiquer combien de personnes utilisent ce site. Votre ville et vos réglages ne sont jamais envoyés.",
+    "يستخدم Google Analytics ملفات تعريف الارتباط لمعرفة عدد مستخدمي هذا الموقع. لا تُرسل مدينتك ولا إعداداتك أبدًا.",
+  ],
+  policy: ["Privacy policy", "Politique de confidentialité", "سياسة الخصوصية"],
+  accept: ["Accept", "Accepter", "قبول"],
+  decline: ["Decline", "Refuser", "رفض"],
   top: ["Back to top", "Retour en haut", "العودة للأعلى"],
 };
 const resources = Object.fromEntries(

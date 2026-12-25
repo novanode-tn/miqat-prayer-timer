@@ -52,6 +52,12 @@ async function snap(page, name, width) {
   );
 }
 async function website({ ctx, page }) {
+  // Never count a test as a visit, even when it runs against the live site.
+  let loads = 0;
+  await ctx.route(/googletagmanager|google-analytics/, (r) => {
+    loads++;
+    return r.abort();
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.clock.setFixedTime(new Date("2026-06-12T16:30:00Z"));
   await page.goto(process.env.QA_URL || "http://localhost:3000");
@@ -63,6 +69,30 @@ async function website({ ctx, page }) {
       "https://chromewebstore.google.com/detail/phlhknnllheoejpkjdljcgmpikmklflj",
     ),
   );
+  // Google loads only after "Accept", and only on the live address.
+  const cookies = page.locator(".cookies");
+  await cookies.waitFor();
+  const button = (name) => cookies.getByRole("button", { name });
+  const [no, yes] = await Promise.all(
+    ["Decline", "Accept"].map((name) => button(name).boundingBox()),
+  );
+  assert.equal(no.width, yes.width, "both answers have equal weight");
+  await page.waitForTimeout(500);
+  assert.equal(loads, 0, "nothing loads before an answer");
+  await button("Decline").click();
+  await page.reload();
+  await page.waitForSelector(".daily .row");
+  await page.waitForTimeout(500);
+  assert.equal(await cookies.count(), 0, "the answer is remembered");
+  assert.equal(loads, 0, "nothing loads after declining");
+  await page.locator("footer button").click();
+  await button("Accept").click();
+  await page.waitForTimeout(500);
+  const live = page.url().startsWith("https://miqat.novanode.tn/");
+  assert.equal(loads, live ? 1 : 0);
+  await page.locator("footer button").click();
+  await button("Decline").click();
+  await page.evaluate(() => scrollTo(0, 0));
   // 12 June 2026 is a Friday.
   assert.match(await page.locator(".daily .dhuhr").innerText(), /Jumu’ah/);
   await snap(page, "desktop", 610);

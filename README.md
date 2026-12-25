@@ -27,7 +27,7 @@
 - **Knows Fridays.** Jumu’ah takes Dhuhr’s place, with an optional reminder 30 or 60 minutes before.
 - **Reminds you, if you ask.** Notifications are off until you turn them on.
 - **Speaks three languages.** English, French and Arabic, with a full right-to-left layout.
-- **Stays private.** No account, no tracking and no server. Times are calculated on your device and work offline.
+- **Stays private.** No account and no ads. Times are calculated on your device. The extension has no tracking and works offline. The website counts visits with Google Analytics only if you agree.
 
 > [!NOTE]
 > Calculated times can differ from your mosque’s schedule by a few minutes. Follow your local mosque where they differ.
